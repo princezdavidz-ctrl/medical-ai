@@ -270,40 +270,44 @@ def dispatch_notification_intent(
     )
     if adapter.capability != plan.capability:
         return NotificationDispatchResult("blocked", "resolved_adapter_capability_mismatch", intent.id)
-    # Never activate a provider that cannot deduplicate a request after a process crash.
-    # A durable pre-send reservation/reconciliation workflow is required for such APIs.
-    if getattr(adapter, "supports_idempotency", False) is not True:
-        return NotificationDispatchResult("blocked", "provider_idempotency_not_supported", intent.id)
-
+    # Commit a durable reservation before crossing the provider boundary.
     attempt_number = intent.attempt_count + 1
-    try:
-        acknowledgement = adapter.deliver(plan.request)
-        provider_reference = verified_acknowledgement_reference(acknowledgement)
-    except NotificationProviderFailure as exc:
-        return _record_failure(
-            db, intent, provider_name=integration.integration_key,
-            attempt_number=attempt_number, error_code=exc.code,
-            retryable=exc.retryable, now=current,
-        )
-    except Exception:
-        return _record_failure(
-            db, intent, provider_name=integration.integration_key,
-            attempt_number=attempt_number, error_code="provider_internal_error",
-            retryable=False, now=current,
-        )
-
     intent.attempt_count = attempt_number
     intent.status = "processing"
-    db.add(NotificationDeliveryAttempt(
+    reservation = NotificationDeliveryAttempt(
         hospital_id=hospital_id,
         intent_id=intent.id,
         attempt_number=attempt_number,
         provider_name=integration.integration_key,
         integration_id=integration.id,
-        provider_reference=provider_reference,
-        provider_status="accepted",
-        outcome="accepted",
+        outcome="submitting",
+    )
+    db.add(reservation)
+    db.add(NotificationEvent(
+        hospital_id=hospital_id,
+        intent_id=intent.id,
+        event_type="dispatch_started",
+        event_metadata={"channel": intent.channel, "integration_key": integration.integration_key},
     ))
+    db.commit()
+
+    try:
+        acknowledgement = adapter.deliver(plan.request)
+        provider_reference = verified_acknowledgement_reference(acknowledgement)
+    except NotificationProviderFailure as exc:
+        reservation.outcome = "outcome_unknown"
+        reservation.error_code = exc.code
+        db.commit()
+        return NotificationDispatchResult("processing", "provider_outcome_requires_reconciliation", intent.id)
+    except Exception:
+        reservation.outcome = "outcome_unknown"
+        reservation.error_code = "provider_internal_error"
+        db.commit()
+        return NotificationDispatchResult("processing", "provider_outcome_requires_reconciliation", intent.id)
+
+    reservation.provider_reference = provider_reference
+    reservation.provider_status = "accepted"
+    reservation.outcome = "accepted"
     db.add(NotificationEvent(
         hospital_id=hospital_id,
         intent_id=intent.id,
