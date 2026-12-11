@@ -172,6 +172,7 @@ class NotificationProviderReceipt(Base):
             "body_sha256 ~ '^[0-9a-f]{64}$'",
             name="ck_notification_provider_receipt_digest",
         ),
+        CheckConstraint("signed_timestamp >= 0", name="ck_notification_provider_receipt_timestamp"),
         Index(
             "ix_notification_provider_receipt_pending",
             "hospital_id", "processing_state", "received_at",
