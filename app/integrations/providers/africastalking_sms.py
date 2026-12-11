@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import json
 import re
 import ssl
+from urllib.parse import urlencode
 from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -27,10 +28,6 @@ from app.integrations.notification_delivery import NotificationProviderFailure
 
 
 _PHONE = re.compile(r"^\+[1-9][0-9]{7,14}$")
-_ALLOWED_HOSTS = {
-    "api.africastalking.com",
-    "api.sandbox.africastalking.com",
-}
 _MAX_RESPONSE_BYTES = 64_000
 
 
@@ -130,13 +127,13 @@ class AfricaTalkingSmsAdapter:
         }
         if self.config.sender_id:
             body["from"] = self.config.sender_id
-        encoded = json.dumps(body, separators=(",", ":")).encode("utf-8")
+        encoded = urlencode(body).encode("utf-8")
         req = Request(
             self.config.endpoint,
             data=encoded,
             headers={
                 "Accept": "application/json",
-                "Content-Type": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded",
                 "apiKey": self.config.api_key,
             },
             method="POST",
