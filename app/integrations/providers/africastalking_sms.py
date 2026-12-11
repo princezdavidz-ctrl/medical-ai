@@ -176,7 +176,9 @@ class AfricaTalkingSmsAdapter:
             item = matches[0]
             code = int(item["statusCode"])
             reference = item["messageId"]
-            if code != 101 or not isinstance(reference, str) or not reference.strip():
+            if code not in {100, 101, 102} or not isinstance(reference, str):
+                raise ValueError
+            if not reference.strip() or reference.strip().lower() == "none":
                 raise ValueError
         except (UnicodeDecodeError, ValueError, TypeError, KeyError):
             raise NotificationProviderFailure(
