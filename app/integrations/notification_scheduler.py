@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Callable
+from collections.abc import Callable
 from uuid import UUID
 
 from sqlalchemy import or_, select
@@ -75,7 +75,7 @@ def run_notification_scheduler_tick(
         try:
             dispatch_one(intent_id)
             dispatched += 1
-        except Exception:
+        except Exception:  # noqa: BLE001 - isolate one tenant-scoped work item and continue bounded batch.
             dispatch_errors += 1
 
     receipt_ids = tuple(db.scalars(
@@ -94,7 +94,7 @@ def run_notification_scheduler_tick(
         try:
             process_receipt(receipt_id)
             processed += 1
-        except Exception:
+        except Exception:  # noqa: BLE001 - isolate one receipt and continue bounded batch.
             receipt_errors += 1
 
     # Accepted attempts and ambiguous pre-send reservations are NOT requeued.
