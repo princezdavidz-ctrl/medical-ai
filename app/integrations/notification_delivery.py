@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+import re
 from typing import Protocol
 from uuid import UUID
 
@@ -26,6 +27,7 @@ _CHANNEL_CAPABILITY = {
 }
 _MAX_RETRY_SECONDS = 60 * 60
 _BASE_RETRY_SECONDS = 30
+_VAULT_REF = re.compile(r"^vault://[0-9a-fA-F-]{36}$")
 
 
 class EncryptedNotificationPayloadStore(Protocol):
@@ -87,7 +89,6 @@ def build_notification_delivery_plan(
     *,
     hospital_id: UUID,
     recipient_user_id: UUID,
-    intent_id: UUID,
     idempotency_key: str,
     channel: str,
     integration: object,
@@ -96,6 +97,8 @@ def build_notification_delivery_plan(
 ) -> NotificationDeliveryPlan:
     """Build a reference-only request; recipient UUID is resolved by the provider adapter."""
     capability = validate_notification_integration(channel=channel, integration=integration)
+    if not _VAULT_REF.fullmatch(encrypted_payload_ref):
+        raise ValueError("encrypted_notification_payload_reference_required")
     request = DeliveryRequest(
         hospital_id=str(hospital_id),
         destination_id=str(recipient_user_id),
