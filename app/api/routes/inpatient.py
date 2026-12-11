@@ -82,8 +82,11 @@ def _require_role(
         role_name not in allowed and not (allow_ward_admin and role_name in _WARD_ADMIN_ROLES)
     ):
         raise HTTPException(status_code=403, detail={"code": "inpatient_role_not_authorized"})
-    if role_name not in _WARD_ADMIN_ROLES and department_id is not None:
-        if membership.department_id != department_id:
+    if (
+        role_name not in _WARD_ADMIN_ROLES
+        and department_id is not None
+        and membership.department_id != department_id
+    ):
             raise HTTPException(status_code=403, detail={"code": "inpatient_department_scope_required"})
     return membership, role_name
 
