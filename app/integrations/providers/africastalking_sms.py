@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 import json
 import re
 import ssl
-from urllib.parse import urlencode
 from typing import Callable
+from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import UUID
@@ -58,6 +58,8 @@ class AfricaTalkingSmsConfig:
             raise ValueError("africastalking_sender_id_invalid")
         if not isinstance(sandbox, bool):
             raise ValueError("africastalking_sandbox_flag_invalid")
+        if sandbox and username != "sandbox":
+            raise ValueError("africastalking_sandbox_username_required")
         return cls(username=username, api_key=api_key, sender_id=sender_id, sandbox=sandbox)
 
     @property
