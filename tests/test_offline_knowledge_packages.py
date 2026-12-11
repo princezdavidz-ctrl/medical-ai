@@ -78,7 +78,7 @@ def test_unknown_signing_key_is_rejected():
 
 
 def test_expired_package_is_rejected():
-    manifest, signature = signed_package()
+    manifest, _signature = signed_package()
     expired = OfflineKnowledgeManifest(
         package_id=manifest.package_id,
         schema_version=manifest.schema_version,
