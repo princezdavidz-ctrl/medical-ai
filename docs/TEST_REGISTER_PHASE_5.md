@@ -783,3 +783,21 @@ No item is considered passed until evidence, environment, build SHA, reviewer an
 - [ ] Verify search and document-read audit events contain no raw search terms or clinical patient data.
 - [ ] Verify no import, edit, approval, publication, retirement or deletion operation is exposed by this module.
 - [ ] Verify concurrent source/document status changes cannot expose a document after it becomes ineligible.
+
+
+## Phase 3.40 — AI Workflow Automation
+
+- [ ] Require authenticated active hospital membership on every route.
+- [ ] Verify all proposal reads and decisions are hospital-isolated; cross-hospital UUID substitution returns not found.
+- [ ] Verify proposal fields are bounded, extra fields rejected and obvious personal identifiers denied.
+- [ ] Verify only the documented non-clinical administrative categories are accepted.
+- [ ] Verify only authorized hospital leadership/operations roles may approve or reject.
+- [ ] Verify submitters cannot approve their own proposals and independent reviewer identity is retained.
+- [ ] Verify only the submitter may withdraw and only while the proposal is pending.
+- [ ] Verify approved, rejected and withdrawn proposals cannot receive another decision.
+- [ ] Verify every transition appends a separate audit event and prior events are not modified.
+- [ ] Verify decision reason, actor and timestamps are recorded without patient data or sensitive narrative.
+- [ ] Verify approval never invokes module APIs or changes staffing, inventory, schedules, beds, orders, prescriptions, messages, patient records or financial transactions.
+- [ ] Verify the response always reports execution_status=not_executed.
+- [ ] Verify concurrent approve/reject/withdraw requests cannot create multiple terminal decisions.
+- [ ] Verify offline mode does not cause an unauthorized downstream action; proposal review remains local and queued only where supported by Phase 4 synchronization.
