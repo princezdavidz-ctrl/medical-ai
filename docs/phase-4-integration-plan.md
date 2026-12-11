@@ -142,6 +142,33 @@ supplement. They remain deferred to Phase 5.
 - Raw callback bodies, arbitrary provider payloads and PHI are not accepted or persisted.
 
 
+### Phase 4.3 — Provider receipt-to-delivery state transitions
+
+- Added `app/integrations/notification_receipt_processor.py` to apply only durable,
+  authenticated receipts. It locks the receipt, hospital integration, matching delivery
+  attempt and notification intent under the caller-established hospital RLS context.
+- Delivery attempts now retain their originating integration and a separate provider
+  lifecycle state. Provider references are unique within hospital + integration scope;
+  existing successful attempts are backfilled where their provider key matches a registered
+  integration.
+- Receipt processing requires an enabled SMS/email/push integration, exact provider
+  reference match, provider identity match and channel/capability match. Missing or
+  ambiguous/unmatched associations fail closed and are recorded as ignored with a bounded
+  reason code.
+- Allowed progression is accepted → sent → delivered. Failed and bounced are terminal;
+  delivered is terminal; stale, contradictory and regressive callbacks cannot overwrite a
+  terminal or later state. Repeated same-state events are idempotently applied without
+  duplicate state-change events.
+- Processing state, attempt state and audit event are committed in one caller-owned
+  transaction. The processor does not accept raw callback bytes, does not change the
+  notification intent's dispatch outcome, and is not yet scheduled or exposed as an API.
+  Provider status on the delivery attempt is the authoritative external lifecycle field.
+- Migration `0061_notification_delivery_state_transitions` adds integration association,
+  provider lifecycle status, unique provider-reference mapping, safe receipt disposition
+  notes and the provider update event type. Phase 5 must verify upgrade/backfill/rollback,
+  duplicate references, ordering, terminal-state immutability, concurrency, RLS and audit
+  atomicity.
+
 ### Phase 4.3 — Signed callback ingress endpoint
 
 - Added `POST /api/v1/notification-callbacks/{hospital_id}/{integration_id}`. This is a
