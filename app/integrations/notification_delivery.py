@@ -124,4 +124,6 @@ def verified_acknowledgement_reference(ack: PartnerAcknowledgement) -> str:
         raise ValueError("verified_partner_acknowledgement_required")
     if ack.verified_at > datetime.now(timezone.utc):
         raise ValueError("acknowledgement_timestamp_in_future")
-    if len(ack.reference) > 160:\n        raise ValueError("acknowledgement_reference_too_long")\n    return ack.reference
+    if len(ack.reference) > 160:
+        raise ValueError("acknowledgement_reference_too_long")
+    return ack.reference
