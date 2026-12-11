@@ -116,7 +116,7 @@ Every module milestone must include:
 | AI Patient Assistant | Phase 3.36 | Implemented; Phase 5 verification pending | PR #82 (merged) |
 | AI Hospital Analytics | Phase 3.37 | Implemented; Phase 5 verification pending | PR #83 (merged) |
 | AI Voice Assistant | Phase 3.38 | Implemented; Phase 5 verification pending | PR #84 (merged) |
-| AI Medical Knowledge Base | Phase 3.39 | In progress; Phase 5 verification pending | Branch `phase-3/ai-medical-knowledge-base` |
+| AI Medical Knowledge Base | Phase 3.39 | Implemented and merged; Phase 5 verification pending | PR #86 (merged) |
 
 Patient Registration & Management extends the Phase 1 patient foundation with governed duplicate review, identity/document metadata, contact and next-of-kin details, consent/lawful-basis recording, patient status and audit history. Automatic patient merging is prohibited.
 
