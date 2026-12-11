@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.audit import write_audit_event
 from app.api.deps import get_current_context
 from app.db.session import get_db
-from app.models import AuditEvent
 from app.models.clinical_taxonomy import ClinicalConcept
 from app.models.knowledge import MedicalKnowledgeChunk, MedicalKnowledgeDocument, MedicalKnowledgeSource
 from app.schemas.medical_knowledge import (
