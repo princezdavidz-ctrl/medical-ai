@@ -140,3 +140,51 @@ class NotificationEvent(Base):
     event_type: Mapped[str] = mapped_column(String(32), nullable=False)
     event_metadata: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class NotificationProviderReceipt(Base):
+    """Minimal, tenant-scoped idempotency receipt for an authenticated provider event."""
+
+    __tablename__ = "notification_provider_receipts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["hospital_id", "integration_id"],
+            ["hospital_integrations.hospital_id", "hospital_integrations.id"],
+            name="fk_notification_provider_receipt_integration",
+        ),
+        UniqueConstraint(
+            "hospital_id", "integration_id", "provider_event_id",
+            name="uq_notification_provider_receipt_event",
+        ),
+        CheckConstraint(
+            "event_type IN ('accepted', 'sent', 'delivered', 'failed', 'bounced')",
+            name="ck_notification_provider_receipt_event_type",
+        ),
+        CheckConstraint(
+            "processing_state IN ('received', 'applied', 'ignored')",
+            name="ck_notification_provider_receipt_processing_state",
+        ),
+        CheckConstraint(
+            "provider_event_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'",
+            name="ck_notification_provider_receipt_event_id",
+        ),
+        CheckConstraint(
+            "body_sha256 ~ '^[0-9a-f]{64}$'",
+            name="ck_notification_provider_receipt_digest",
+        ),
+        Index(
+            "ix_notification_provider_receipt_pending",
+            "hospital_id", "processing_state", "received_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    hospital_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("hospitals.id"), nullable=False)
+    integration_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    provider_event_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    provider_reference: Mapped[str | None] = mapped_column(String(160))
+    body_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    signed_timestamp: Mapped[int] = mapped_column(Integer, nullable=False)
+    processing_state: Mapped[str] = mapped_column(String(16), nullable=False, default="received", server_default="received")
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
