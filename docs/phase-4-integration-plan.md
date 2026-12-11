@@ -239,3 +239,12 @@ supplement. They remain deferred to Phase 5.
   provisioning workflow, callback normalizer endpoint, or delivery guarantee. Production
   enablement requires a verified sender ID/account, E.164 recipient resolver, encrypted
   vault provisioning, provider webhook configuration and Phase 5 testing.
+
+- Africa's Talking's legacy SMS send endpoint does not provide a request idempotency key.
+  The adapter therefore declares `supports_idempotency = False`, and the dispatch worker
+  now fails closed for any adapter without crash-safe idempotency support. The adapter
+  contract is implemented but **live sending is intentionally blocked** until a durable
+  pre-send reservation and uncertain-outcome reconciliation workflow is merged.
+- The legacy endpoint uses form-encoded requests. Recipient response codes 100 (processed),
+  101 (sent) and 102 (queued) are treated as accepted API acknowledgements only; none is
+  a handset delivery receipt. Sandbox credentials must use the provider's sandbox username.
