@@ -109,17 +109,22 @@ class NotificationDeliveryAttempt(Base):
     __tablename__ = "notification_delivery_attempts"
     __table_args__ = (
         ForeignKeyConstraint(["hospital_id", "intent_id"], ["notification_intents.hospital_id", "notification_intents.id"], name="fk_notification_attempt_intent"),
+        ForeignKeyConstraint(["hospital_id", "integration_id"], ["hospital_integrations.hospital_id", "hospital_integrations.id"], name="fk_notification_attempt_integration"),
         CheckConstraint("outcome IN ('accepted', 'retryable_failure', 'terminal_failure')", name="ck_notification_attempt_outcome"),
+        CheckConstraint("provider_status IS NULL OR provider_status IN ('accepted', 'sent', 'delivered', 'failed', 'bounced')", name="ck_notification_attempt_provider_status"),
         CheckConstraint("attempt_number BETWEEN 1 AND 8", name="ck_notification_attempt_number"),
         UniqueConstraint("hospital_id", "intent_id", "attempt_number", name="uq_notification_attempt_number"),
         Index("ix_notification_attempt_history", "hospital_id", "intent_id", "created_at"),
+        Index("uq_notification_attempt_provider_reference", "hospital_id", "integration_id", "provider_reference", unique=True, postgresql_where="provider_reference IS NOT NULL AND integration_id IS NOT NULL"),
     )
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     hospital_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("hospitals.id"), nullable=False)
     intent_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     attempt_number: Mapped[int] = mapped_column(Integer, nullable=False)
     provider_name: Mapped[str] = mapped_column(String(80), nullable=False, default="phase3_stub")
+    integration_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
     provider_reference: Mapped[str | None] = mapped_column(String(160))
+    provider_status: Mapped[str | None] = mapped_column(String(16))
     outcome: Mapped[str] = mapped_column(String(24), nullable=False)
     error_code: Mapped[str | None] = mapped_column(String(80))
     attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -130,7 +135,7 @@ class NotificationEvent(Base):
     __tablename__ = "notification_events"
     __table_args__ = (
         ForeignKeyConstraint(["hospital_id", "intent_id"], ["notification_intents.hospital_id", "notification_intents.id"], name="fk_notification_event_intent"),
-        CheckConstraint("event_type IN ('enqueued', 'dispatch_started', 'delivery_accepted', 'retry_scheduled', 'delivery_failed', 'cancelled')", name="ck_notification_event_type"),
+        CheckConstraint("event_type IN ('enqueued', 'dispatch_started', 'delivery_accepted', 'retry_scheduled', 'delivery_failed', 'cancelled', 'provider_delivery_updated')", name="ck_notification_event_type"),
         Index("ix_notification_event_history", "hospital_id", "intent_id", "created_at"),
     )
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
