@@ -30,6 +30,7 @@ from app.models.notifications import (
     NotificationEvent,
     NotificationIntent,
     NotificationPreference,
+    NotificationTemplate,
 )
 
 
@@ -145,6 +146,15 @@ def dispatch_notification_intent(
         return NotificationDispatchResult("failed", "notification_attempt_limit_exhausted", intent.id)
     if intent.channel not in {"sms", "email", "push"}:
         return NotificationDispatchResult("blocked", "external_channel_required", intent.id)
+
+    template = db.scalar(select(NotificationTemplate).where(
+        NotificationTemplate.hospital_id == hospital_id,
+        NotificationTemplate.id == intent.template_id,
+        NotificationTemplate.status == "published",
+        NotificationTemplate.channel == intent.channel,
+    ))
+    if template is None or template.content_classification != "operational":
+        return NotificationDispatchResult("blocked", "external_template_not_approved", intent.id)
 
     recipient = db.scalar(select(User).where(User.id == intent.recipient_user_id, User.is_active.is_(True)))
     if recipient is None:
