@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import json
 import re
 import ssl
-from typing import Callable
+from collections.abc import Callable
 from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -39,7 +39,7 @@ class AfricaTalkingSmsConfig:
     sandbox: bool = False
 
     @classmethod
-    def from_secret(cls, secret: bytes) -> "AfricaTalkingSmsConfig":
+    def from_secret(cls, secret: bytes) -> AfricaTalkingSmsConfig:
         try:
             data = json.loads(secret.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
@@ -57,7 +57,7 @@ class AfricaTalkingSmsConfig:
         ):
             raise ValueError("africastalking_sender_id_invalid")
         if not isinstance(sandbox, bool):
-            raise ValueError("africastalking_sandbox_flag_invalid")
+            raise TypeError("africastalking_sandbox_flag_invalid")
         if sandbox and username != "sandbox":
             raise ValueError("africastalking_sandbox_username_required")
         return cls(username=username, api_key=api_key, sender_id=sender_id, sandbox=sandbox)
@@ -105,7 +105,7 @@ class AfricaTalkingSmsAdapter:
                 hospital_id, request.encrypted_payload_ref, request.payload_sha256
             )
             phone = self.resolve_phone(hospital_id, recipient_id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - destination/vault resolvers are fail-closed at the provider boundary.
             raise NotificationProviderFailure(
                 "sms_destination_or_payload_unavailable", retryable=False
             ) from None
@@ -159,7 +159,7 @@ class AfricaTalkingSmsAdapter:
             raise NotificationProviderFailure(
                 "sms_provider_outcome_unknown", retryable=False
             ) from None
-        except Exception:
+        except Exception:  # noqa: BLE001 - unknown transport errors may follow remote acceptance; do not retry.
             raise NotificationProviderFailure(
                 "sms_provider_transport_error", retryable=False
             ) from None

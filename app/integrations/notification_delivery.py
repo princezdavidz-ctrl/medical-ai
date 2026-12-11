@@ -137,7 +137,7 @@ def retry_at(*, attempt_number: int, now: datetime | None = None) -> datetime:
 def verified_acknowledgement_reference(ack: PartnerAcknowledgement) -> str:
     """Return only the opaque verified receipt reference for persistence."""
     if not isinstance(ack, PartnerAcknowledgement):
-        raise ValueError("verified_partner_acknowledgement_required")
+        raise TypeError("verified_partner_acknowledgement_required")
     if ack.verified_at > datetime.now(timezone.utc):
         raise ValueError("acknowledgement_timestamp_in_future")
     if len(ack.reference) > 160:

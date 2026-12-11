@@ -1,7 +1,7 @@
 """Hospital-scoped resolver for the Africa's Talking SMS adapter."""
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 from uuid import UUID
 
 from app.integrations.providers.africastalking_sms import (
