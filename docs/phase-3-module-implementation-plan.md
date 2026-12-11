@@ -117,6 +117,7 @@ Every module milestone must include:
 | AI Hospital Analytics | Phase 3.37 | Implemented; Phase 5 verification pending | PR #83 (merged) |
 | AI Voice Assistant | Phase 3.38 | Implemented; Phase 5 verification pending | PR #84 (merged) |
 | AI Medical Knowledge Base | Phase 3.39 | Implemented and merged; Phase 5 verification pending | PR #86 (merged) |
+| AI Workflow Automation | Phase 3.40 | Implementation submitted; Phase 5 verification pending | Branch `phase-3/ai-workflow-automation` |
 
 Patient Registration & Management extends the Phase 1 patient foundation with governed duplicate review, identity/document metadata, contact and next-of-kin details, consent/lawful-basis recording, patient status and audit history. Automatic patient merging is prohibited.
 
@@ -207,3 +208,8 @@ AI Voice Assistant adds a privacy-preserving speech interface to the central AI 
 ## Phase 3.39 — AI Medical Knowledge Base
 
 The read-only knowledge-base API exposes current approved medical documents, their ordered chunks, and approved clinical concepts to authenticated hospital members. It enforces active source status, reviewer attribution, review deadlines, effective dates and global-versus-hospital source scope. It adds no independent knowledge store, ingestion or governance write path. All reads are audited without recording raw search text. Phase 5 verification remains pending.
+
+
+## Phase 3.40 — AI Workflow Automation
+
+Adds a hospital-scoped proposal/review workflow for low-risk administrative operations: staffing review, supply review, facility maintenance, appointment capacity and administrative process improvement. Proposal creation, retrieval, independent approval/rejection and submitter withdrawal are recorded as append-only events in the existing audit ledger. Approval is a governance decision only: no downstream action is executed. Patient-specific or clinical proposals, prescribing, ordering, triage, emergency dispatch, bed assignment, schedule/inventory mutation and financial transactions are explicitly out of scope. The API accepts structured proposals and does not itself invoke a model; central-AI proposal generation remains a separately governed integration. Phase 5 verification pending.
