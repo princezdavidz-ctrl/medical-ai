@@ -248,3 +248,22 @@ supplement. They remain deferred to Phase 5.
 - The legacy endpoint uses form-encoded requests. Recipient response codes 100 (processed),
   101 (sent) and 102 (queued) are treated as accepted API acknowledgements only; none is
   a handset delivery receipt. Sandbox credentials must use the provider's sandbox username.
+
+
+### Phase 4.3 — Durable notification send reservations
+
+- The worker commits a hospital-scoped delivery-attempt reservation and processing
+  state before making any provider network request.
+- Delivery attempts now distinguish `submitting` and `outcome_unknown` from
+  provider-accepted and known failure outcomes.
+- Generic provider exceptions are treated conservatively as ambiguous remote outcomes.
+  The attempt remains reserved, the intent remains processing, and no automatic retry
+  is scheduled. Provider-specific proof of non-acceptance is required before retry.
+- A verified acknowledgement updates the existing reservation with its provider
+  reference and accepted status; it does not create a second attempt.
+- The bounded scheduler surfaces stale submitting/unknown reservations alongside
+  accepted-but-unresolved attempts. It never resets these intents to queued or resends.
+- Provider lookup, automated reconciliation and operator-authorized resend remain
+  separate future work. The Africa's Talking adapter can pass the prior idempotency
+  gate, but production sending still requires callback normalization/authentication,
+  operational controls and Phase 5 verification.
