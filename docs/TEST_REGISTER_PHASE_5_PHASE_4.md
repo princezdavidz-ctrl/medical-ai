@@ -28,3 +28,17 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Offline queueing, encrypted payload references, ordered replay, conflict handling and reconnect reconciliation.
 - [ ] Ensure external connector failure never triggers hosted AI fallback or sends patient context to hosted providers.
 - [ ] Clinical review confirms external results are not silently treated as verified diagnoses or treatment instructions.
+
+
+## Phase 4.2 — Integration registry and enablement
+- [ ] Verify only authorized hospital administrators can list/register/update connectors.
+- [ ] Verify integration keys are unique within a hospital but may be reused by another hospital.
+- [ ] Verify RLS and API tenant scoping prevent cross-hospital reads, updates and identifier substitution.
+- [ ] Verify every new integration is disabled by default and cannot be enabled without an opaque vault reference.
+- [ ] Verify plaintext secrets and opaque secret references never appear in API responses or audit metadata.
+- [ ] Verify malformed vault references, unknown capabilities, invalid keys and oversized names are rejected.
+- [ ] Verify disabled integrations cause no network activity and do not affect offline workflows.
+- [ ] Verify configuration changes increment versions and append actor-attributed audit events.
+- [ ] Verify duplicate concurrent registrations return a conflict and do not create duplicate records.
+- [ ] Verify registry migration upgrade/downgrade, RLS policy and least-privileged DB role behavior.
+- [ ] Verify secret reference ownership and existence when the future vault adapter is connected; registry acceptance alone is not proof of secret existence.
