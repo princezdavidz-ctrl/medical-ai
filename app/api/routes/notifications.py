@@ -172,9 +172,11 @@ def publish_notification_template(template_id: UUID, payload: NotificationTempla
         raise HTTPException(status_code=404, detail={"code": "notification_template_not_found"})
     if template.status != "draft":
         raise HTTPException(status_code=409, detail={"code": "only_draft_templates_can_be_published"})
-    if template.content_classification == "sensitive":
-        if not payload.approve_sensitive or template.created_by_user_id == user.id:
-            raise HTTPException(status_code=403, detail={"code": "independent_sensitive_template_approval_required"})
+    if (
+        template.content_classification == "sensitive"
+        and (not payload.approve_sensitive or template.created_by_user_id == user.id)
+    ):
+        raise HTTPException(status_code=403, detail={"code": "independent_sensitive_template_approval_required"})
     template.status = "published"
     template.published_by_user_id = user.id
     template.published_at = datetime.now(timezone.utc)
