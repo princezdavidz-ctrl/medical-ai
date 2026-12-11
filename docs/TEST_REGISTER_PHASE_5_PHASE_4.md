@@ -78,3 +78,16 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify persistent-volume backup/restore, disk-full, permission, process-crash and offline recovery behavior.
 - [ ] Verify production configuration rejects relative vault paths and never stores key material on the ciphertext volume.
 - [ ] Verify external delivery rejects draft, retired, sensitive, wrong-channel, cross-hospital or dynamic-placeholder templates.
+
+
+## Phase 4.3 — Signed callback authentication foundation
+- [ ] Verify canonical HMAC-SHA256 v1 signatures over exact timestamp, event ID and raw request bytes.
+- [ ] Verify one-byte body mutation, timestamp mutation, event-ID mutation and signature mutation are rejected.
+- [ ] Verify constant-time signature comparison is used and malformed/uppercase/unsupported signature versions fail closed.
+- [ ] Verify timestamps outside the configured tolerance, malformed timestamps and naive server clocks are rejected.
+- [ ] Verify secrets shorter than 32 bytes, missing secrets and vault-resolution failures fail closed.
+- [ ] Verify callback bodies over 256 KiB and invalid event identifiers are rejected before parsing.
+- [ ] Verify receipt persistence enforces unique (hospital_id, integration_id, provider_event_id), idempotent duplicate handling and tenant RLS.
+- [ ] Verify authenticated events cannot update deliveries unless integration capability/status, provider reference, intent tenant and permitted state transition all match.
+- [ ] Verify raw callback bodies and PHI are not persisted in receipt metadata or logs; persist only bounded metadata and body digest.
+- [ ] Verify replay, concurrent duplicate delivery, secret rotation and provider retry behavior end-to-end.
