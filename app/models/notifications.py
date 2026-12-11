@@ -4,7 +4,7 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index,
-    Integer, JSON, String, UniqueConstraint, Uuid, func,
+    Integer, JSON, String, UniqueConstraint, Uuid, func, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -115,7 +115,7 @@ class NotificationDeliveryAttempt(Base):
         CheckConstraint("attempt_number BETWEEN 1 AND 8", name="ck_notification_attempt_number"),
         UniqueConstraint("hospital_id", "intent_id", "attempt_number", name="uq_notification_attempt_number"),
         Index("ix_notification_attempt_history", "hospital_id", "intent_id", "created_at"),
-        Index("uq_notification_attempt_provider_reference", "hospital_id", "integration_id", "provider_reference", unique=True, postgresql_where="provider_reference IS NOT NULL AND integration_id IS NOT NULL"),
+        Index("uq_notification_attempt_provider_reference", "hospital_id", "integration_id", "provider_reference", unique=True, postgresql_where=text("provider_reference IS NOT NULL AND integration_id IS NOT NULL")),
     )
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     hospital_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("hospitals.id"), nullable=False)
