@@ -180,7 +180,12 @@ class AfricaTalkingSmsAdapter:
             reference = item["messageId"]
             if code not in {100, 101, 102} or not isinstance(reference, str):
                 raise ValueError
-            if not reference.strip() or reference.strip().lower() == "none":
+            if (
+                not reference.strip()
+                or reference.strip().lower() == "none"
+                or reference != reference.strip()
+                or len(reference) > 160
+            ):
                 raise ValueError
         except (UnicodeDecodeError, ValueError, TypeError, KeyError):
             raise NotificationProviderFailure(
@@ -188,7 +193,7 @@ class AfricaTalkingSmsAdapter:
             ) from None
 
         return PartnerAcknowledgement(
-            reference=reference[:160],
+            reference=reference,
             verified_at=datetime.now(timezone.utc),
             verification_key_id="africastalking_https_server_authenticated",
         )
