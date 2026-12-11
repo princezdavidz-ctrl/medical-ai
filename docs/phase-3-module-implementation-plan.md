@@ -116,6 +116,7 @@ Every module milestone must include:
 | AI Patient Assistant | Phase 3.36 | Implemented; Phase 5 verification pending | PR #82 (merged) |
 | AI Hospital Analytics | Phase 3.37 | Implemented; Phase 5 verification pending | PR #83 (merged) |
 | AI Voice Assistant | Phase 3.38 | Implemented; Phase 5 verification pending | PR #84 (merged) |
+| AI Medical Knowledge Base | Phase 3.39 | In progress; Phase 5 verification pending | Branch `phase-3/ai-medical-knowledge-base` |
 
 Patient Registration & Management extends the Phase 1 patient foundation with governed duplicate review, identity/document metadata, contact and next-of-kin details, consent/lawful-basis recording, patient status and audit history. Automatic patient merging is prohibited.
 
@@ -201,3 +202,8 @@ AI Hospital Analytics adds a role- and department-scoped, local-only insight end
 ## Phase 3.38 — AI Voice Assistant
 
 AI Voice Assistant adds a privacy-preserving speech interface to the central AI platform. The required client implementation performs speech recognition and synthesis on-device; the backend accepts only a declared on-device text transcript and returns text for local playback. The backend receives no audio bytes and cannot independently attest the client's speech engine; remote browser speech services are not approved for offline mode. The dedicated voice capability is independently allow-listed, uses approved evidence and requires the local model even in hybrid mode. The initial workflow supports general medical information only: it cannot access patient records, interpret individual results, diagnose, prescribe, book appointments, send messages or execute hospital actions. Direct identifiers are rejected and audit events contain metadata only, never transcripts or spoken responses. Conversation persistence and voice-based authorization are disabled. Phase 5 verification remains pending; device/browser speech engine compatibility and accessibility validation are deferred to the test phase.
+
+
+## Phase 3.39 — AI Medical Knowledge Base
+
+The read-only knowledge-base API exposes current approved medical documents, their ordered chunks, and approved clinical concepts to authenticated hospital members. It enforces active source status, reviewer attribution, review deadlines, effective dates and global-versus-hospital source scope. It adds no independent knowledge store, ingestion or governance write path. All reads are audited without recording raw search text. Phase 5 verification remains pending.
