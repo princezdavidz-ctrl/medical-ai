@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Uuid, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, UniqueConstraint, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
@@ -10,6 +10,8 @@ class HospitalIntegration(Base):
 
     __tablename__ = "hospital_integrations"
     __table_args__ = (
+        UniqueConstraint("hospital_id", "integration_key", name="uq_hospital_integration_key"),
+        UniqueConstraint("hospital_id", "id", name="uq_hospital_integration_hospital_id"),
         CheckConstraint("length(trim(integration_key)) BETWEEN 2 AND 80", name="ck_hospital_integration_key"),
         CheckConstraint("integration_key ~ '^[a-z][a-z0-9_.-]+$'", name="ck_hospital_integration_key_format"),
         CheckConstraint(
