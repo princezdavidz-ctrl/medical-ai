@@ -58,7 +58,7 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify sensitive notification templates cannot disclose patient details to external channels without independent approval and explicit consent scope.
 
 - [ ] Verify worker refuses cross-hospital intent IDs under forced RLS and holds a row lock against concurrent dispatch.
-- [ ] Verify inactive recipients, opt-outs, quiet hours, invalid timezone and revoked/expired/mismatched consent prevent dispatch.
+- [ ] Verify inactive recipients, revoked hospital membership/portal links, opt-outs, quiet hours, invalid timezone and revoked/expired/mismatched consent prevent dispatch.
 - [ ] Verify ambiguous zero-or-multiple enabled channel integrations fail closed.
 - [ ] Verify vault or secret-resolver outage leaves the intent recoverable without falsely recording delivery.
 - [ ] Verify worker records a verified acknowledgement and delivery attempt atomically with the delivered state.
