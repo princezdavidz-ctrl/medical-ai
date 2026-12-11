@@ -83,8 +83,11 @@ def _require_role(
         role_name not in allowed and not (allow_admin and role_name in _ADMIN_ROLES)
     ):
         raise HTTPException(status_code=403, detail={"code": "emergency_role_not_authorized"})
-    if role_name not in _ADMIN_ROLES and department_id is not None:
-        if membership.department_id != department_id:
+    if (
+        role_name not in _ADMIN_ROLES
+        and department_id is not None
+        and membership.department_id != department_id
+    ):
             raise HTTPException(status_code=403, detail={"code": "emergency_department_scope_required"})
     return membership, role_name
 
