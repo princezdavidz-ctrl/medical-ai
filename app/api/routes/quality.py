@@ -693,9 +693,9 @@ def record_quality_indicator_measurement(indicator_id: UUID, payload: QualityInd
     if indicator is None:
         raise HTTPException(status_code=404, detail={"code": "active_quality_indicator_not_found"})
     if indicator.unit == "percent":
-        value = Decimal(payload.numerator) / Decimal(payload.denominator) * Decimal("100")
+        value = Decimal(payload.numerator) / Decimal(payload.denominator) * Decimal(100)
     elif indicator.unit == "per_1000":
-        value = Decimal(payload.numerator) / Decimal(payload.denominator) * Decimal("1000")
+        value = Decimal(payload.numerator) / Decimal(payload.denominator) * Decimal(1000)
     elif indicator.unit == "count":
         value = Decimal(payload.numerator)
     else:
