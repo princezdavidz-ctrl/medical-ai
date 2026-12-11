@@ -110,8 +110,10 @@ def dispatch_notification_intent(
 ) -> NotificationDispatchResult:
     """Dispatch one due intent; caller must establish the hospital RLS context.
 
-    The row lock is held through the bounded adapter call. Provider idempotency makes
-    retry after a process crash safe when the provider has accepted but DB commit failed.
+    The intent row is locked while a durable attempt reservation is committed before
+    the adapter call. The lock is released before network activity; processing state
+    prevents another worker from claiming the same intent. Ambiguous outcomes are
+    retained for reconciliation and are never automatically resent.
     """
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
