@@ -12,7 +12,7 @@ operation. Phase 4 does not authorize clinical AI autonomy or production clinica
 |---|---|---|
 | 4.1 | Provider-neutral adapter contracts and integration boundaries | **Implemented and merged — PR #89** |
 | 4.2 | Integration registry, hospital enablement, secret references and capability policy | **Implemented and merged — PR #90** |
-| 4.3 | Notification delivery adapters and verified callbacks | **Reference-only delivery boundary and consent-aware dispatch worker implemented; vault, concrete providers, callback endpoint and scheduler wiring pending** |
+| 4.3 | Notification delivery adapters and verified callbacks | **Reference-only delivery boundary and consent-aware dispatch worker implemented; concrete providers, callback endpoint and scheduler wiring pending** |
 | 4.4 | Encrypted document storage, malware scanning and vault verification | Planned |
 | 4.5 | Laboratory and radiology partner interfaces (HL7/FHIR/DICOMweb) | Planned |
 | 4.6 | Pharmacy, billing, SHA/private insurer and payment interfaces | Planned |
@@ -75,3 +75,27 @@ supplement. They remain deferred to Phase 5.
   use bounded backoff; unexpected provider errors fail closed without exposing exception text.
 - This worker is callable but is not yet scheduled or exposed as an API. No real vault,
   secret resolver, provider SDK, or asynchronous callback endpoint is configured.
+
+### Phase 4.3 — Encrypted local vault and secret resolution
+
+- Added `app/integrations/secure_vault.py`, an offline-capable AES-256-GCM filesystem vault.
+  Every object is authenticated with hospital ID, object ID and purpose as associated data;
+  a reference copied from another hospital cannot decrypt the object.
+- Notification payload references are deterministic per hospital/intent so a worker retry
+  reuses the same encrypted object and detects changed-content conflicts. The vault returns
+  a SHA-256 digest and verifies it again when a payload is read.
+- Integration secrets can be stored and resolved through opaque `vault://UUID` references.
+  Secret bytes are never returned by integration registry APIs or written to relational rows.
+- Added a dedicated notification-vault keyring, active key version and storage path settings.
+  The vault is disabled by default and fails closed unless explicitly enabled and supplied
+  a dedicated 32-byte AES keyring.
+- The worker now requires a published, hospital-scoped, channel-matched operational template
+  before any external delivery attempt. Sensitive and draft/retired templates are blocked.
+- Deployment requirements: use a durable persistent volume with restrictive filesystem
+  permissions; mount it only to trusted application workers; inject the keyring from a
+  separate deployment secret manager; back up keys separately from ciphertext. Production
+  requires an absolute persistent-volume path. This local filesystem backend is for a
+  single-node/offline deployment and must not be activated across multiple instances with
+  uncoordinated volumes. A shared object-store/HSM backend remains future work.
+- No provider SDK, real provider credential provisioning, signed callback endpoint or
+  background scheduler is activated by this change.
