@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.ai.runtime import build_model_gateway
-from app.api.routes import integrations, ai_workflows, medical_knowledge, ai_laboratory, ai_radiology, ai_pharmacy, ai_patient, ai_operations, ai_voice, diagnostic_support, reports, compliance, quality, notifications, ai, auth, billing, emergency, facilities, health, hr, hospital_admin, icu, inpatient, insurance, inventory, laboratory, mortuary_pathology, patient_portal, medical_records, procurement, maternity, nursing, opd, patients, pediatrics, pharmacy, radiology, staff_portal, staff_scheduling, telemedicine, surgery, transport
+from app.api.routes import notification_callbacks, integrations, ai_workflows, medical_knowledge, ai_laboratory, ai_radiology, ai_pharmacy, ai_patient, ai_operations, ai_voice, diagnostic_support, reports, compliance, quality, notifications, ai, auth, billing, emergency, facilities, health, hr, hospital_admin, icu, inpatient, insurance, inventory, laboratory, mortuary_pathology, patient_portal, medical_records, procurement, maternity, nursing, opd, patients, pediatrics, pharmacy, radiology, staff_portal, staff_scheduling, telemedicine, surgery, transport
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -78,6 +78,7 @@ app.include_router(ai_voice.router, prefix=settings.api_v1_prefix)
 app.include_router(medical_knowledge.router, prefix=settings.api_v1_prefix)
 app.include_router(ai_workflows.router, prefix=settings.api_v1_prefix)
 app.include_router(integrations.router, prefix=settings.api_v1_prefix)
+app.include_router(notification_callbacks.router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/", include_in_schema=False)
