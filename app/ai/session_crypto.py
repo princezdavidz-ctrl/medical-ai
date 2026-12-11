@@ -27,7 +27,7 @@ class SessionCipher:
         self.active_key_version = active_key_version
 
     @classmethod
-    def from_secret(cls, *, keyring_secret: str, active_key_version: str) -> "SessionCipher":
+    def from_secret(cls, *, keyring_secret: str, active_key_version: str) -> SessionCipher:
         try:
             encoded = json.loads(keyring_secret)
             keys = {
