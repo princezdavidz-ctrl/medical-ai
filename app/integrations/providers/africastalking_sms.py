@@ -23,7 +23,7 @@ from app.integrations.contracts import (
     IntegrationCapability,
     PartnerAcknowledgement,
 )
-from app.integrations.notification_worker import NotificationProviderFailure
+from app.integrations.notification_delivery import NotificationProviderFailure
 
 
 _PHONE = re.compile(r"^\+[1-9][0-9]{7,14}$")
