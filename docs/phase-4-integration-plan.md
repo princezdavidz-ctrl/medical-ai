@@ -267,3 +267,27 @@ supplement. They remain deferred to Phase 5.
   separate future work. The Africa's Talking adapter can pass the prior idempotency
   gate, but production sending still requires callback normalization/authentication,
   operational controls and Phase 5 verification.
+
+
+### Phase 4.3 — Africa's Talking delivery-report security boundary
+
+- Africa's Talking supports a dashboard-configured SMS delivery-report callback URL.
+  The reviewed callback material describes provider POST callbacks, while the available
+  technical examples describe form-encoded report fields such as message ID, status,
+  phone number, network code, failure reason and retry count.
+- The reviewed public material does not establish a provider-signed HMAC/JWS contract
+  for these delivery reports. The existing generic callback endpoint requires the
+  application's canonical HMAC v1 signature and must not be weakened or bypassed to
+  accept an unsigned provider form.
+- Until Africa's Talking documents a verifiable callback-authentication mechanism or
+  a separately trusted ingress service authenticates the provider before signing a
+  normalized event, delivery reports must not be treated as authenticated receipts.
+- A random callback URL token may be used only as a bearer capability / supplemental
+  abuse control; it is not proof that the request originated from Africa's Talking.
+  IP allowlisting alone is likewise insufficient for a clinical delivery-state change.
+- No unsigned report may update a notification intent, mark a message delivered, or
+  enter the authenticated `NotificationProviderReceipt` table. A future provider
+  adapter may retain a minimal, explicitly untrusted observation for operator review,
+  but only after a separate privacy and threat-model review.
+- This boundary is intentionally fail-closed. Provider callback security, provider
+  event normalization, delivery reconciliation and live SMS activation remain pending.
