@@ -1,3 +1,4 @@
+from app.models.integrations import HospitalIntegration
 from app.models.core import AuditEvent, Department, Encounter, Hospital, HospitalMembership, Organization, Patient, PatientConsent, Role, User
 from app.models.knowledge import MedicalKnowledgeChunk, MedicalKnowledgeDocument, MedicalKnowledgeSource
 from app.models.clinical_taxonomy import (
@@ -138,6 +139,7 @@ __all__ = [
     "Encounter",
     "Hospital",
     "HospitalMembership",
+    "HospitalIntegration",
     "KnowledgeImportBatch",
     "KnowledgeReviewEvent",
     "LaboratoryReferenceInterval",
