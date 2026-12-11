@@ -193,4 +193,5 @@ class NotificationProviderReceipt(Base):
     body_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     signed_timestamp: Mapped[int] = mapped_column(Integer, nullable=False)
     processing_state: Mapped[str] = mapped_column(String(16), nullable=False, default="received", server_default="received")
+    processing_note: Mapped[str | None] = mapped_column(String(64))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
