@@ -78,7 +78,6 @@ def run_notification_scheduler_tick(
         except Exception:
             dispatch_errors += 1
 
-    remaining = max(0, batch_size - len(due_ids))
     receipt_ids = tuple(db.scalars(
         select(NotificationProviderReceipt.id)
         .where(
@@ -86,8 +85,8 @@ def run_notification_scheduler_tick(
             NotificationProviderReceipt.processing_state == "received",
         )
         .order_by(NotificationProviderReceipt.received_at, NotificationProviderReceipt.id)
-        .limit(remaining)
-    ).all()) if remaining else ()
+        .limit(batch_size)
+    ).all())
 
     processed = 0
     receipt_errors = 0
