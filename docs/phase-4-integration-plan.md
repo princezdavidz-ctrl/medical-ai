@@ -212,3 +212,30 @@ supplement. They remain deferred to Phase 5.
   transport, or deployment schedule. Production activation still requires an external
   scheduler, one-tenant-per-tick invocation, bounded worker timeouts, alert routing and
   Phase 5 concurrency/restart/RLS testing.
+
+
+### Phase 4.3 — Africa's Talking SMS provider adapter
+
+- Added `app/integrations/providers/africastalking_sms.py` for the Africa's Talking
+  Messaging API, using HTTPS with the platform's default certificate validation, a
+  bounded request timeout, strict response-size/schema checks and normalized provider
+  acknowledgement references.
+- Added `AfricaTalkingSmsConfig` with allow-listed production/sandbox endpoints;
+  credentials are supplied as JSON bytes decrypted from the hospital-scoped AES-GCM
+  vault. API keys are never accepted from request data or written to logs.
+- Added `africastalking_resolver.py` to resolve the integration secret and encrypted
+  notification body from the vault and inject an approved recipient phone resolver.
+  The adapter receives only the recipient user ID and encrypted payload reference from
+  the dispatch contract; phone number resolution remains an explicit hospital-controlled
+  dependency.
+- Only a matching recipient response with provider status code 101 and a non-empty
+  message ID is treated as accepted. The acknowledgement is authenticated by the
+  TLS-protected provider endpoint; it is not a delivery receipt. Final delivery still
+  requires the separately authenticated callback workflow.
+- Network timeouts and connection failures are classified as unknown remote outcome and
+  are not automatically retried, because the provider may have accepted the SMS before
+  the connection failed. This avoids duplicate patient messages.
+- This adapter does not yet include a phone-number administration API, live credential
+  provisioning workflow, callback normalizer endpoint, or delivery guarantee. Production
+  enablement requires a verified sender ID/account, E.164 recipient resolver, encrypted
+  vault provisioning, provider webhook configuration and Phase 5 testing.
