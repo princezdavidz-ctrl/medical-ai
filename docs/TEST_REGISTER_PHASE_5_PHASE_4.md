@@ -91,3 +91,15 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify authenticated events cannot update deliveries unless integration capability/status, provider reference, intent tenant and permitted state transition all match.
 - [ ] Verify raw callback bodies and PHI are not persisted in receipt metadata or logs; persist only bounded metadata and body digest.
 - [ ] Verify replay, concurrent duplicate delivery, secret rotation and provider retry behavior end-to-end.
+
+
+## Phase 4.3 — Durable callback receipts and replay protection
+- [ ] Verify migration 0060 applies and rolls back cleanly; inspect forced RLS and unique composite key.
+- [ ] Verify receipt inserts reject disabled, missing, cross-hospital and non-notification integrations.
+- [ ] Verify duplicate event IDs return the original receipt without overwriting first-seen digest, type, reference or timestamp.
+- [ ] Verify concurrent duplicate inserts create exactly one receipt under PostgreSQL.
+- [ ] Verify only authenticated callback metadata is accepted; raw body and arbitrary payload fields are never stored.
+- [ ] Verify event type, provider reference, digest and timestamp constraints reject malformed values.
+- [ ] Verify receipt reads and writes are isolated by hospital RLS, including cross-tenant integration IDs.
+- [ ] Verify receipt persistence failure rolls back safely and does not mutate notification intents.
+- [ ] Verify no receipt is marked applied or a notification delivered before the separate state-transition milestone.

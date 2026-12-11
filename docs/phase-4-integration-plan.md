@@ -121,3 +121,22 @@ supplement. They remain deferred to Phase 5.
 - No provider callback integration is activated. Phase 5 must verify signature vectors,
   raw-body mutation, stale/future timestamps, event-ID validation, size limits, secret
   rotation, duplicate event persistence, tenant isolation and state-transition rules.
+
+
+### Phase 4.3 — Durable provider callback receipts
+
+- Added migration `0060_notification_provider_receipts` and the
+  `NotificationProviderReceipt` model. Receipts are protected by forced PostgreSQL RLS
+  and a unique key on hospital, integration and provider event ID.
+- Added `app/integrations/notification_receipts.py`. It accepts only a previously verified
+  callback metadata object (never raw request bytes), requires an enabled hospital-scoped
+  SMS/email/push integration, and stores a bounded event type, optional provider reference,
+  signed timestamp and body digest.
+- PostgreSQL `ON CONFLICT DO NOTHING` makes concurrent retries idempotent; the original
+  receipt is returned without overwriting its first authenticated metadata.
+- Receipts begin in `received`. This milestone deliberately does not map provider events
+  onto notification intents or mark messages delivered. That requires a separately reviewed
+  provider-reference-to-delivery association and strict state-transition service. No public
+  webhook endpoint or scheduler is activated; callers must establish hospital RLS context
+  and authenticate the raw request before invoking receipt persistence.
+- Raw callback bodies, arbitrary provider payloads and PHI are not accepted or persisted.
