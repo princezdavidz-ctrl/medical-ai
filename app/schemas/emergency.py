@@ -95,9 +95,12 @@ class EmergencyTriageCreate(BaseModel):
             raise ValueError("emergency_red_flag_requires_escalation_note")
         if self.red_flag_present and self.triage_level in {"less_urgent", "non_urgent"}:
             raise ValueError("emergency_red_flag_requires_urgent_triage_level")
-        if self.systolic_bp is not None and self.diastolic_bp is not None:
-            if self.systolic_bp <= self.diastolic_bp:
-                raise ValueError("systolic_bp_must_exceed_diastolic_bp")
+        if (
+            self.systolic_bp is not None
+            and self.diastolic_bp is not None
+            and self.systolic_bp <= self.diastolic_bp
+        ):
+            raise ValueError("systolic_bp_must_exceed_diastolic_bp")
         return self
 
 
