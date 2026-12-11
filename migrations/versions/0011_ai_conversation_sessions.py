@@ -71,7 +71,6 @@ def upgrade() -> None:
             "hospital_id = NULLIF(current_setting('app.current_hospital_id', true), '')::uuid "
             "AND owner_user_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid"
             )
-        )
 
 
 def downgrade() -> None:
