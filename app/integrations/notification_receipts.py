@@ -47,6 +47,8 @@ def record_authenticated_provider_receipt(
     ON CONFLICT DO NOTHING makes the insert race-safe. The existing receipt is
     returned for retries, without replacing its original authenticated metadata.
     """
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", verified.provider_event_id):
+        raise ProviderReceiptRejected("invalid_provider_event_id")
     if event_type not in _ALLOWED_EVENT_TYPES:
         raise ProviderReceiptRejected("unsupported_provider_event_type")
     if provider_reference is not None and not _PROVIDER_REFERENCE.fullmatch(provider_reference):
@@ -93,4 +95,9 @@ def record_authenticated_provider_receipt(
     ).with_for_update())
     if receipt is None:
         raise ProviderReceiptRejected("provider_receipt_persistence_failed")
+    if not inserted_id and (
+        receipt.body_sha256 != verified.body_sha256
+        or receipt.signed_timestamp != verified.timestamp
+    ):
+        raise ProviderReceiptRejected("provider_event_id_reused_with_different_payload")
     return ProviderReceiptResult(receipt=receipt, created=inserted_id is not None)
