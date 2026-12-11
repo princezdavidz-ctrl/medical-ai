@@ -32,3 +32,8 @@ The AI is clinical decision support, not an autonomous clinician. It must commun
 - Phase 4.3 reference-only delivery boundary, consent-aware dispatch worker, encrypted local vault, provider-neutral HMAC callback ingress, durable idempotent receipts, receipt-to-delivery state transitions and a bounded tenant-scoped scheduler tick are implemented. The scheduler selects due work and pending receipts, and surfaces stale accepted provider attempts for reconciliation without automatically resending them. Africa's Talking SMS adapter and encrypted-vault resolver are implemented, but live sending is fail-closed because the current provider endpoint lacks crash-safe request idempotency; a durable pre-send reservation/reconciliation workflow is required first. Live credential provisioning, phone-number resolver wiring, callback normalization, email/push adapters, an external scheduler deployment and operational monitoring remain pending. The AES-GCM local vault remains disabled until separately configured.
 - Phase 5 verification has not yet been run; see `docs/TEST_REGISTER_PHASE_5.md` and `docs/TEST_REGISTER_PHASE_5_PHASE_4.md`.
 - No production deployment or clinical-use approval is implied.
+
+
+Notification dispatch now commits a durable attempt reservation before provider network
+activity. Ambiguous provider outcomes remain in reconciliation rather than being
+automatically retried, preventing crash-induced duplicate patient notifications.
