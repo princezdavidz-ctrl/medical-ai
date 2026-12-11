@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.integrations.notification_delivery import (
     EncryptedNotificationPayloadStore,
     NotificationAdapterResolver,
+    NotificationProviderFailure,
     build_notification_delivery_plan,
     capability_for_channel,
     retry_at,
@@ -32,17 +33,6 @@ from app.models.notifications import (
     NotificationPreference,
     NotificationTemplate,
 )
-
-
-class NotificationProviderFailure(Exception):
-    """Safe provider failure classification; never carry raw provider response text."""
-
-    def __init__(self, code: str, *, retryable: bool) -> None:
-        if not code or len(code) > 80:
-            raise ValueError("invalid_notification_provider_error_code")
-        self.code = code
-        self.retryable = retryable
-        super().__init__(code)
 
 
 @dataclass(frozen=True, slots=True)
