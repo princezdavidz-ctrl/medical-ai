@@ -87,7 +87,7 @@ def _require_role(
         and department_id is not None
         and membership.department_id != department_id
     ):
-            raise HTTPException(status_code=403, detail={"code": "inpatient_department_scope_required"})
+        raise HTTPException(status_code=403, detail={"code": "inpatient_department_scope_required"})
     return membership, role_name
 
 
