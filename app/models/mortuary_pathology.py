@@ -197,17 +197,3 @@ class PathologyEvent(Base):
     actor_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     note: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-", name="ck_mortuary_authorization_evidence"),
-        Index("ix_mortuary_authorization_case", "hospital_id", "mortuary_case_id", "status"),
-    )
-    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    hospital_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("hospitals.id"), nullable=False)
-    mortuary_case_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
-    authority_type: Mapped[str] = mapped_column(String(32), nullable=False)
-    authority_reference: Mapped[str] = mapped_column(String(160), nullable=False)
-    evidence_reference: Mapped[str | None] = mapped_column(String(100))
-    status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
-    submitted_by_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
-    verified_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
-    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
