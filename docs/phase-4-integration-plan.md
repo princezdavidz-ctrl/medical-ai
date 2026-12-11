@@ -12,7 +12,7 @@ operation. Phase 4 does not authorize clinical AI autonomy or production clinica
 |---|---|---|
 | 4.1 | Provider-neutral adapter contracts and integration boundaries | **Implemented and merged — PR #89** |
 | 4.2 | Integration registry, hospital enablement, secret references and capability policy | **Implemented and merged — PR #90** |
-| 4.3 | Notification delivery adapters and verified callbacks | **Delivery boundary and retry policy implemented; provider worker, vault and callback wiring pending** |
+| 4.3 | Notification delivery adapters and verified callbacks | **Reference-only delivery boundary and consent-aware dispatch worker implemented; vault, concrete providers, callback endpoint and scheduler wiring pending** |
 | 4.4 | Encrypted document storage, malware scanning and vault verification | Planned |
 | 4.5 | Laboratory and radiology partner interfaces (HL7/FHIR/DICOMweb) | Planned |
 | 4.6 | Pharmacy, billing, SHA/private insurer and payment interfaces | Planned |
@@ -59,3 +59,19 @@ supplement. They remain deferred to Phase 5.
   resolver, encrypted payload vault, callback endpoint or background dispatch worker is
   enabled by this milestone. External delivery remains unavailable until those components
   are implemented and configured. In-app notifications continue to use the local system.
+
+### Phase 4.3 dispatch worker
+
+- Added `app/integrations/notification_worker.py`, an injectable worker function for one
+  due external notification. The caller must establish the hospital RLS context.
+- The worker locks the hospital-scoped intent, rechecks recipient activity, channel opt-in,
+  quiet hours, current patient consent and consent channel scope, then requires exactly one
+  enabled integration for the requested channel.
+- The encrypted payload store and secret-aware adapter resolver are injected dependencies.
+  Provider adapters receive only the reference-only delivery contract. Provider calls must
+  enforce bounded network timeouts and idempotency using the intent key.
+- A verified adapter acknowledgement is recorded with the delivery attempt and event in
+  the same database commit that changes the intent to delivered. Retryable provider errors
+  use bounded backoff; unexpected provider errors fail closed without exposing exception text.
+- This worker is callable but is not yet scheduled or exposed as an API. No real vault,
+  secret resolver, provider SDK, or asynchronous callback endpoint is configured.
