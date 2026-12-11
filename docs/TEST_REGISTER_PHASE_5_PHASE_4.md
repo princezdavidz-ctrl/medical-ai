@@ -154,8 +154,8 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify timeout/connection-loss outcomes are not automatically retried due to possible remote acceptance.
 - [ ] Verify accepted acknowledgement does not mark notification delivered; only authenticated callback processing may do so.
 - [ ] Verify duplicate dispatch behavior, provider idempotency limitations, callback normalization and end-to-end status reconciliation with sandbox credentials.
-- [ ] Verify dispatch worker blocks adapters without crash-safe request idempotency support before any network call.
-- [ ] Verify process crash after provider acceptance but before DB commit cannot cause an automatic duplicate send after durable reservation/reconciliation is implemented.
+- [ ] Verify dispatch worker commits a durable reservation before any network call, including adapters without provider request idempotency.
+- [ ] Verify process crash after provider acceptance but before acknowledgement persistence leaves a durable reservation that is surfaced for reconciliation and is never automatically resent.
 
 
 ## Phase 4.3 — Durable pre-send reservation and uncertain outcomes
