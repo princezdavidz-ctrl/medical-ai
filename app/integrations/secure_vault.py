@@ -179,26 +179,36 @@ class LocalEncryptedNotificationVault:
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
         if hasattr(os, "O_NOFOLLOW"):
             flags |= os.O_NOFOLLOW
+        temporary = self._tenant_dir(hospital_id) / f".{object_id}.{uuid4()}.tmp"
         try:
-            fd = os.open(target, flags, 0o600)
-        except FileExistsError:
-            if not stable:
-                raise VaultUnavailable("notification_vault_reference_collision") from None
-            existing = self._read(hospital_id=hospital_id, reference=reference, purpose=purpose)
-            if existing != plaintext:
-                raise VaultIntegrityError("notification_vault_idempotency_payload_conflict")
-            return reference
-        try:
+            fd = os.open(temporary, flags, 0o600)
             with os.fdopen(fd, "wb") as stream:
                 stream.write(envelope)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.chmod(target, 0o600)
-        except Exception:
+            os.chmod(temporary, 0o600)
             try:
-                target.unlink(missing_ok=True)
+                # Hard-link publication is atomic and never overwrites an existing object.
+                os.link(temporary, target, follow_symlinks=False)
+            except FileExistsError:
+                if not stable:
+                    raise VaultUnavailable("notification_vault_reference_collision") from None
+                existing = self._read(
+                    hospital_id=hospital_id, reference=reference, purpose=purpose
+                )
+                if existing != plaintext:
+                    raise VaultIntegrityError(
+                        "notification_vault_idempotency_payload_conflict"
+                    )
+            temporary.unlink(missing_ok=True)
+            directory_fd = os.open(self._tenant_dir(hospital_id), os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
             finally:
-                raise
+                os.close(directory_fd)
+        except Exception:
+            temporary.unlink(missing_ok=True)
+            raise
         return reference
 
     def _read(self, *, hospital_id: UUID, reference: str, purpose: str) -> bytes:
