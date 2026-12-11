@@ -77,4 +77,4 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify key rotation supports decrypting objects under retained old key versions and encrypts new objects with the active version.
 - [ ] Verify persistent-volume backup/restore, disk-full, permission, process-crash and offline recovery behavior.
 - [ ] Verify production configuration rejects relative vault paths and never stores key material on the ciphertext volume.
-- [ ] Verify external delivery rejects draft, retired, sensitive, wrong-channel or cross-hospital templates.
+- [ ] Verify external delivery rejects draft, retired, sensitive, wrong-channel, cross-hospital or dynamic-placeholder templates.
