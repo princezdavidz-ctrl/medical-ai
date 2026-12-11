@@ -89,6 +89,7 @@ def register_integration(payload: HospitalIntegrationCreate, context: tuple = De
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail={"code": "integration_key_already_registered"}) from None
+    _restore_context(db, user.id, hospital_id)
     db.refresh(row)
     return _read(row)
 
