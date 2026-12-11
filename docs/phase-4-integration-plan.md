@@ -192,3 +192,23 @@ supplement. They remain deferred to Phase 5.
 - Production deployment must apply edge/WAF rate limits, request timeouts and abuse
   monitoring to this public endpoint. The callback receipt remains in `received` until
   a separately reviewed provider-reference mapping and state-transition worker is added.
+
+
+### Phase 4.3 — Bounded scheduler and stale-work recovery
+
+- Added `app/integrations/notification_scheduler.py` as a bounded scheduler tick, not an
+  always-on in-process timer. A host scheduler invokes it for one hospital at a time after
+  establishing `app.current_hospital_id` on the same database connection.
+- Each tick selects due queued/retry-scheduled intents and pending authenticated provider
+  receipts in bounded batches, then delegates to the existing row-locking dispatch and
+  receipt-processing services. Callback transaction boundaries remain owned by those
+  services; errors are counted without logging provider exception text.
+- The scheduler detects accepted/sent provider attempts that remain unresolved beyond a
+  configurable age and returns their attempt IDs for operational reconciliation.
+- Stale accepted attempts are deliberately **not** reset to queued and are never resent
+  automatically. An operator/provider reconciliation workflow must establish the remote
+  outcome before any retry decision, preventing duplicate patient messages.
+- This module does not create a global cross-hospital query, background thread, provider
+  transport, or deployment schedule. Production activation still requires an external
+  scheduler, one-tenant-per-tick invocation, bounded worker timeouts, alert routing and
+  Phase 5 concurrency/restart/RLS testing.

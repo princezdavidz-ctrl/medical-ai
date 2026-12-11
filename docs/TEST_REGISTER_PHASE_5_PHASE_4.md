@@ -128,3 +128,15 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify callback event metadata is persisted only after signature verification and transaction commits atomically.
 - [ ] Verify duplicate requests return the existing receipt; same event ID with changed signed payload is rejected.
 - [ ] Verify the endpoint never changes notification intent/delivery state and requires upstream production rate limiting and timeouts.
+
+
+## Phase 4.3 — Scheduler and stale-work recovery
+- [ ] Verify scheduler tick requires an aware timestamp, bounded batch size and bounded stale window.
+- [ ] Verify every tick is scoped to one hospital and fails closed under missing/wrong PostgreSQL RLS context.
+- [ ] Verify due queued/retry-scheduled intents are selected in deterministic due-time order and dispatch remains protected by the worker's row lock/idempotency key.
+- [ ] Verify pending receipts are processed through the durable receipt processor and concurrent ticks cannot apply a receipt twice.
+- [ ] Verify callback/dispatch exceptions are counted without logging provider response text, credentials, payloads or PHI.
+- [ ] Verify accepted/sent attempts past the stale threshold are surfaced for reconciliation but are never automatically requeued or resent.
+- [ ] Verify stale attempt detection excludes terminal provider states and completed/cancelled intents.
+- [ ] Verify scheduler process restart, multiple scheduler instances, lock contention, bounded throughput and offline operation.
+- [ ] Verify production scheduler configuration, per-hospital invocation, alerting, provider timeouts and operator reconciliation runbook.
