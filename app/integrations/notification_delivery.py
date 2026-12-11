@@ -10,6 +10,19 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import re
 from typing import Protocol
+
+
+class NotificationProviderFailure(Exception):
+    """Safe provider failure classification; never carry raw provider response text."""
+
+    def __init__(self, code: str, *, retryable: bool) -> None:
+        if not code or len(code) > 80:
+            raise ValueError("invalid_notification_provider_error_code")
+        self.code = code
+        self.retryable = retryable
+        super().__init__(code)
+
+
 from uuid import UUID
 
 from app.integrations.contracts import (

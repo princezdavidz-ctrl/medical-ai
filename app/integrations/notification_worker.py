@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.integrations.notification_delivery import (
     EncryptedNotificationPayloadStore,
     NotificationAdapterResolver,
+    NotificationProviderFailure,
     build_notification_delivery_plan,
     capability_for_channel,
     retry_at,
@@ -32,17 +33,6 @@ from app.models.notifications import (
     NotificationPreference,
     NotificationTemplate,
 )
-
-
-class NotificationProviderFailure(Exception):
-    """Safe provider failure classification; never carry raw provider response text."""
-
-    def __init__(self, code: str, *, retryable: bool) -> None:
-        if not code or len(code) > 80:
-            raise ValueError("invalid_notification_provider_error_code")
-        self.code = code
-        self.retryable = retryable
-        super().__init__(code)
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,6 +270,10 @@ def dispatch_notification_intent(
     )
     if adapter.capability != plan.capability:
         return NotificationDispatchResult("blocked", "resolved_adapter_capability_mismatch", intent.id)
+    # Never activate a provider that cannot deduplicate a request after a process crash.
+    # A durable pre-send reservation/reconciliation workflow is required for such APIs.
+    if getattr(adapter, "supports_idempotency", False) is not True:
+        return NotificationDispatchResult("blocked", "provider_idempotency_not_supported", intent.id)
 
     attempt_number = intent.attempt_count + 1
     try:

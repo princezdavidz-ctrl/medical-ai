@@ -140,3 +140,19 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify stale attempt detection excludes terminal provider states and completed/cancelled intents.
 - [ ] Verify scheduler process restart, multiple scheduler instances, lock contention, bounded throughput and offline operation.
 - [ ] Verify production scheduler configuration, per-hospital invocation, alerting, provider timeouts and operator reconciliation runbook.
+
+
+## Phase 4.3 — Africa's Talking SMS adapter
+- [ ] Verify secret JSON rejects unknown fields, malformed types, short API keys and invalid sender IDs and sandbox username mismatches.
+- [ ] Verify only allow-listed HTTPS production/sandbox endpoints can be selected; reject arbitrary host URLs.
+- [ ] Verify the adapter resolves credentials and message content only through the hospital-scoped encrypted vault.
+- [ ] Verify recipient lookup is hospital-scoped and rejects malformed/non-E.164 phone numbers.
+- [ ] Verify no API key, phone number, message body or raw provider response appears in logs, exceptions or persisted audit metadata.
+- [ ] Verify TLS certificate validation, bounded timeout, response byte limit and strict JSON response schema.
+- [ ] Verify only matching recipient + statusCode 100/101/102 + non-empty messageId produces an accepted acknowledgement.
+- [ ] Verify provider rejection and malformed responses fail closed with bounded error codes.
+- [ ] Verify timeout/connection-loss outcomes are not automatically retried due to possible remote acceptance.
+- [ ] Verify accepted acknowledgement does not mark notification delivered; only authenticated callback processing may do so.
+- [ ] Verify duplicate dispatch behavior, provider idempotency limitations, callback normalization and end-to-end status reconciliation with sandbox credentials.
+- [ ] Verify dispatch worker blocks adapters without crash-safe request idempotency support before any network call.
+- [ ] Verify process crash after provider acceptance but before DB commit cannot cause an automatic duplicate send after durable reservation/reconciliation is implemented.
