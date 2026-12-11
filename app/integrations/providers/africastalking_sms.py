@@ -68,6 +68,8 @@ class AfricaTalkingSmsConfig:
 
 class AfricaTalkingSmsAdapter:
     capability = IntegrationCapability.SMS
+    # The current Messaging endpoint exposes no request idempotency key.
+    supports_idempotency = False
 
     def __init__(
         self,
