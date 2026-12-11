@@ -102,3 +102,22 @@ supplement. They remain deferred to Phase 5.
   uncoordinated volumes. A shared object-store/HSM backend remains future work.
 - No provider SDK, real provider credential provisioning, signed callback endpoint or
   background scheduler is activated by this change.
+
+
+### Phase 4.3 — Signed callback authentication foundation
+
+- Added `app/integrations/notification_callbacks.py` with a provider-neutral HMAC-SHA256 v1
+  contract over the exact raw request body, Unix timestamp and stable provider event ID.
+- Verification uses constant-time signature comparison, a bounded freshness window,
+  minimum 256-bit shared secrets, strict header/event-ID validation and a 256 KiB body cap.
+  The verifier returns only event identity, receipt time and a SHA-256 body digest.
+- This is an authentication primitive, not a live callback endpoint. No provider-specific
+  webhook is exposed, no callback payload is persisted, and no notification intent is
+  changed by this module. A future endpoint must resolve the secret from the hospital-
+  scoped encrypted vault, verify integration capability/status, persist a unique
+  (hospital, integration, provider-event) receipt transactionally, and only then apply
+  an allowed state transition to the matching provider reference. Duplicate event IDs
+  must be treated idempotently; invalid signatures and replayed/stale events must fail closed.
+- No provider callback integration is activated. Phase 5 must verify signature vectors,
+  raw-body mutation, stale/future timestamps, event-ID validation, size limits, secret
+  rotation, duplicate event persistence, tenant isolation and state-transition rules.
