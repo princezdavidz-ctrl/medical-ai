@@ -105,6 +105,18 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify no receipt is marked applied or a notification delivered before the separate state-transition milestone.
 
 
+## Phase 4.3 — Receipt-to-delivery state transitions
+- [ ] Verify migration 0061 upgrade, rollback, backfill and unique provider-reference index behavior.
+- [ ] Verify duplicate provider references cannot map one callback to multiple delivery attempts within a hospital/integration.
+- [ ] Verify callbacks match only the exact hospital, enabled integration, provider identity, provider reference and channel capability.
+- [ ] Verify missing/unmatched references and disabled integrations are safely ignored with bounded disposition codes.
+- [ ] Verify accepted → sent → delivered progression and terminal failed/bounced/delivered immutability.
+- [ ] Verify late accepted/sent events cannot regress a later or terminal provider state.
+- [ ] Verify duplicate same-state events are idempotent and do not create duplicate state-change audit events.
+- [ ] Verify receipt state, attempt state and audit event commit or roll back atomically.
+- [ ] Verify concurrent receipt processors serialize safely and forced RLS prevents cross-hospital mapping.
+- [ ] Verify provider status on the attempt remains distinct from the dispatch intent status.
+
 ## Phase 4.3 — Signed callback ingress
 - [ ] Verify unauthenticated public callback route accepts only valid HMAC-signed requests for active hospitals and enabled notification integrations.
 - [ ] Verify the integration row lock prevents credential/status changes during secret resolution and receipt creation.
