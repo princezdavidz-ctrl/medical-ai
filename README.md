@@ -28,6 +28,7 @@ The AI is clinical decision support, not an autonomous clinician. It must commun
 
 - Phase 3.40 AI Workflow Automation is merged to `main`.
 - Phase 4.1 provider-neutral integration adapter contracts are merged (PR #89).
-- Phase 4.2 hospital integration registry and per-hospital enablement governance are merged (PR #90).\n- Phase 4.3 notification delivery boundary and bounded retry policy are implemented; live provider transport, vault resolution, callbacks and dispatch worker remain pending.
+- Phase 4.2 hospital integration registry and per-hospital enablement governance are merged (PR #90).
+- Phase 4.3 notification delivery boundary and bounded retry policy are implemented; live provider transport, vault resolution, callbacks and dispatch worker remain pending.
 - Phase 5 verification has not yet been run; see `docs/TEST_REGISTER_PHASE_5.md` and `docs/TEST_REGISTER_PHASE_5_PHASE_4.md`.
 - No production deployment or clinical-use approval is implied.
