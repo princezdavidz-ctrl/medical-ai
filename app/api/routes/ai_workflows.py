@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.ai.data_safety import contains_obvious_personal_identifiers
@@ -161,6 +161,8 @@ def decide_workflow_proposal(
     role = _role(db, user.id, hospital_id)
     if role not in _REVIEW_ROLES:
         raise HTTPException(status_code=403, detail={"code": "workflow_reviewer_role_required"})
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
+               {"lock_key": f"{hospital_id}:{proposal_id}"})
     events = _events(db, hospital_id, proposal_id, lock=True)
     current = _read(events)
     if current.status != "pending":
@@ -181,6 +183,8 @@ def withdraw_workflow_proposal(
     db: Session = Depends(get_db),
 ):
     user, hospital_id = context
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
+               {"lock_key": f"{hospital_id}:{proposal_id}"})
     events = _events(db, hospital_id, proposal_id, lock=True)
     current = _read(events)
     if current.submitted_by_user_id != user.id:
