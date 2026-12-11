@@ -1,6 +1,6 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,11 @@ def _require_integration_admin(db: Session, user_id: UUID, hospital_id: UUID) ->
     role_name = role.name.strip().casefold().replace(" ", "_") if role else ""
     if role_name not in _ADMIN_ROLES:
         raise HTTPException(status_code=403, detail={"code": "integration_administrator_required"})
+
+
+def _restore_context(db: Session, user_id: UUID, hospital_id: UUID) -> None:
+    db.execute(text("SELECT set_config('app.current_hospital_id', :v, true)"), {"v": str(hospital_id)})
+    db.execute(text("SELECT set_config('app.current_user_id', :v, true)"), {"v": str(user_id)})
 
 
 def _read(row: HospitalIntegration) -> HospitalIntegrationRead:
@@ -121,5 +126,6 @@ def update_integration(integration_id: UUID, payload: HospitalIntegrationUpdate,
         },
     )
     db.commit()
+    _restore_context(db, user.id, hospital_id)
     db.refresh(row)
     return _read(row)
