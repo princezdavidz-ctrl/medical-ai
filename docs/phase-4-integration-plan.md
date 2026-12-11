@@ -228,7 +228,7 @@ supplement. They remain deferred to Phase 5.
   The adapter receives only the recipient user ID and encrypted payload reference from
   the dispatch contract; phone number resolution remains an explicit hospital-controlled
   dependency.
-- Only a matching recipient response with provider status code 101 and a non-empty
+- Only a matching recipient response with provider status code 100, 101 or 102 and a non-empty
   message ID is treated as accepted. The acknowledgement is authenticated by the
   TLS-protected provider endpoint; it is not a delivery receipt. Final delivery still
   requires the separately authenticated callback workflow.
