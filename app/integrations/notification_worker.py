@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Protocol
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -301,7 +300,7 @@ def dispatch_notification_intent(
         reservation.error_code = exc.code
         db.commit()
         return NotificationDispatchResult("processing", "provider_outcome_requires_reconciliation", intent.id)
-    except Exception:
+    except Exception:  # noqa: BLE001 - provider SDKs may raise untyped errors after remote acceptance.
         reservation.outcome = "outcome_unknown"
         reservation.error_code = "provider_internal_error"
         db.commit()
