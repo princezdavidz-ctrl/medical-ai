@@ -4,27 +4,29 @@ A secure, multi-hospital platform for clinical care, hospital operations, and co
 
 ## Delivery phases
 
-1. **Phase 1 — Backend foundation:** database, identity, tenant isolation, authorization, audit, core clinical APIs.
-2. **Phase 2 — Central medical AI:** curated medical knowledge, evidence retrieval, consultation support, safety and clinician review.
-3. **Phase 3 — Hospital modules:** clinical, diagnostics, pharmacy, inpatient, emergency, administration and other planned modules.
-4. **Phase 4 — API integrations:** module APIs, external services and request-based hospital interoperability.
+1. **Phase 1 — Backend foundation:** database, identity, tenant isolation, authorization, audit and core clinical APIs.
+2. **Phase 2 — Central medical AI:** hybrid local/hosted architecture with full offline operation, curated evidence retrieval, safety gates and clinician review.
+3. **Phase 3 — Hospital modules:** 40 clinical, operational, portal and AI workflow modules implemented in the shared backend; Phase 5 verification remains pending.
+4. **Phase 4 — API integrations:** internal module integration, external services and request-based hospital interoperability.
 5. **Phase 5 — Testing:** security, clinical safety, integration, performance and user acceptance.
 
-## Initial architecture
+## Architecture
 
 - Python 3.12+ and FastAPI
 - PostgreSQL as the source of truth
 - SQLAlchemy 2 and Alembic
 - Redis for cache and background-work infrastructure
 - Docker for reproducible local development
-- HL7 FHIR interoperability planned for the integration phase
-
-The backend is designed as a modular monolith initially. Hospital data is tenant-scoped; access is role- and department-scoped and audited.
+- HL7 FHIR R4, HL7 v2 and DICOMweb integrations are introduced only through reviewed partner profiles
+- Modular monolith with hospital tenant isolation, role/department authorization and immutable audit trails
 
 ## Clinical safety
 
-The AI is decision support, not an autonomous clinician. It must communicate uncertainty, cite the approved knowledge sources used, flag emergency warning signs, and require qualified professional review for clinical decisions. It must not independently diagnose, prescribe, order treatment, or authorize disclosure of patient records.
+The AI is clinical decision support, not an autonomous clinician. It must communicate uncertainty, cite approved knowledge sources, flag emergency warning signs and require qualified professional review. It must not independently diagnose, prescribe, order treatment or authorize disclosure of patient records.
 
-## Development status
+## Current development status
 
-Repository initialized. Phase 1 backend foundation is under development. No production deployment or clinical-use approval is implied.
+- Phase 3.40 AI Workflow Automation is merged to `main`.
+- Phase 4.1 provider-neutral integration adapter contracts are being introduced.
+- Phase 5 verification has not yet been run; see `docs/TEST_REGISTER_PHASE_5.md` and `docs/TEST_REGISTER_PHASE_5_PHASE_4.md`.
+- No production deployment or clinical-use approval is implied.
