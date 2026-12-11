@@ -9,6 +9,7 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.add_column("notification_provider_receipts", sa.Column("processing_note", sa.String(64), nullable=True))
     op.add_column("notification_delivery_attempts", sa.Column("integration_id", sa.Uuid(), nullable=True))
     op.add_column("notification_delivery_attempts", sa.Column("provider_status", sa.String(16), nullable=True))
     op.create_foreign_key(
@@ -56,4 +57,5 @@ def downgrade() -> None:
     op.drop_constraint("ck_notification_attempt_provider_status", "notification_delivery_attempts", type_="check")
     op.drop_constraint("fk_notification_attempt_integration", "notification_delivery_attempts", type_="foreignkey")
     op.drop_column("notification_delivery_attempts", "provider_status")
+    op.drop_column("notification_provider_receipts", "processing_note")
     op.drop_column("notification_delivery_attempts", "integration_id")
