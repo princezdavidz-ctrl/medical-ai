@@ -35,6 +35,14 @@ class HospitalIntegrationUpdate(BaseModel):
     def require_change(self):
         if not self.model_fields_set:
             raise ValueError("integration_update_required")
+        if "display_name" in self.model_fields_set and self.display_name is None:
+            raise ValueError("display_name_cannot_be_null")
+        if "status" in self.model_fields_set and self.status is None:
+            raise ValueError("status_cannot_be_null")
+        if self.display_name is not None:
+            self.display_name = self.display_name.strip()
+            if len(self.display_name) < 2:
+                raise ValueError("display_name_too_short")
         return self
 
 
