@@ -57,8 +57,10 @@ supplement. They remain deferred to Phase 5.
   retry scheduling and verified-acknowledgement reference handling.
 - This is a safe integration boundary, not a live sender. No provider transport, secret
   resolver, encrypted payload vault, callback endpoint or background dispatch worker is
-  enabled by this milestone. External delivery remains unavailable until those components
-  are implemented and configured. In-app notifications continue to use the local system.
+  enabled by the initial delivery-boundary milestone. The encrypted vault is implemented
+  in the follow-up milestone below; external delivery remains unavailable until provider
+  transport, callback verification and scheduling are implemented. In-app notifications
+  continue to use the local system.
 
 ### Phase 4.3 dispatch worker
 
@@ -73,8 +75,9 @@ supplement. They remain deferred to Phase 5.
 - A verified adapter acknowledgement is recorded with the delivery attempt and event in
   the same database commit that changes the intent to delivered. Retryable provider errors
   use bounded backoff; unexpected provider errors fail closed without exposing exception text.
-- This worker is callable but is not yet scheduled or exposed as an API. No real vault,
-  secret resolver, provider SDK, or asynchronous callback endpoint is configured.
+- This worker is callable but is not yet scheduled or exposed as an API. The encrypted
+  vault and secret storage are implemented below; provider SDK and asynchronous callback
+  endpoint remain unconfigured.
 
 ### Phase 4.3 — Encrypted local vault and secret resolution
 
