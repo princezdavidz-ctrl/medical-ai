@@ -153,7 +153,7 @@ def dispatch_notification_intent(
         NotificationTemplate.status == "published",
         NotificationTemplate.channel == intent.channel,
     ))
-    if template is None or template.content_classification != "operational":
+    if (\n        template is None\n        or template.content_classification != "operational"\n        or bool(template.allowed_placeholders)\n    ):
         return NotificationDispatchResult("blocked", "external_template_not_approved", intent.id)
 
     recipient = db.scalar(select(User).where(User.id == intent.recipient_user_id, User.is_active.is_(True)))
