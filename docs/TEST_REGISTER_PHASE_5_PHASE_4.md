@@ -169,3 +169,13 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify cross-hospital reservation reads and updates are blocked by RLS.
 - [ ] Verify stale submitting/unknown reservations are bounded and exclude terminal/cancelled intents.
 - [ ] Verify legacy accepted attempts remain visible for reconciliation and are never resent automatically.
+
+
+## Phase 4.3 — Africa's Talking callback security
+- [ ] Verify provider delivery-report requests are never accepted by the generic HMAC v1 endpoint unless they carry a valid application-defined signature from a trusted signing gateway.
+- [ ] Verify unsigned form callbacks cannot create authenticated provider receipts or mutate notification intents/delivery attempts.
+- [ ] Verify any future bearer callback token is stored as a hash, high entropy, scoped to one hospital/integration, rotatable and rate-limited; token possession is not treated as provider-origin authentication.
+- [ ] Verify callback IP allowlisting is defense-in-depth only and cannot independently authorize a clinical delivery-state transition.
+- [ ] Verify normalized report fields are strictly allow-listed, bounded, and matched to a previously acknowledged provider reference within the same hospital/integration.
+- [ ] Verify raw form bodies, phone numbers, message content, failure text and arbitrary provider fields are not persisted or logged.
+- [ ] Require documented provider authentication or a trusted signing gateway before any callback can mark a message delivered.
