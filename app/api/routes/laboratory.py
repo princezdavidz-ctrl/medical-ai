@@ -770,7 +770,7 @@ def enter_laboratory_result(
     if payload.value_numeric is not None and (
         definition.result_unit is None or payload.unit != definition.result_unit
     ):
-            raise HTTPException(status_code=422, detail={"code": "laboratory_result_unit_must_match_catalog"})
+        raise HTTPException(status_code=422, detail={"code": "laboratory_result_unit_must_match_catalog"})
     existing = db.scalar(select(LaboratoryResult.id).where(
         LaboratoryResult.hospital_id == hospital_id,
         LaboratoryResult.specimen_id == specimen.id,
