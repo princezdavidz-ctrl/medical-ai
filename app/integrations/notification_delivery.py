@@ -12,7 +12,6 @@ from typing import Protocol
 from uuid import UUID
 
 from app.integrations.contracts import (
-    AdapterHealth,
     DeliveryRequest,
     IntegrationAdapter,
     IntegrationCapability,
@@ -125,4 +124,4 @@ def verified_acknowledgement_reference(ack: PartnerAcknowledgement) -> str:
         raise ValueError("verified_partner_acknowledgement_required")
     if ack.verified_at > datetime.now(timezone.utc):
         raise ValueError("acknowledgement_timestamp_in_future")
-    return ack.reference[:160]
+    if len(ack.reference) > 160:\n        raise ValueError("acknowledgement_reference_too_long")\n    return ack.reference
