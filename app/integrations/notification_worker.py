@@ -23,7 +23,8 @@ from app.integrations.notification_delivery import (
     retry_at,
     verified_acknowledgement_reference,
 )
-from app.models import HospitalIntegration, PatientConsent, User
+from app.models import HospitalIntegration, HospitalMembership, PatientConsent, User
+from app.models.patient_portal import PatientPortalLink
 from app.models.notifications import (
     NotificationDeliveryAttempt,
     NotificationEvent,
@@ -134,6 +135,14 @@ def dispatch_notification_intent(
         return NotificationDispatchResult("unchanged", "notification_not_dispatchable", intent.id)
     if intent.next_attempt_at > current:
         return NotificationDispatchResult("deferred", "notification_not_due", intent.id)
+    if intent.attempt_count >= intent.max_attempts:
+        intent.status = "failed"
+        db.add(NotificationEvent(
+            hospital_id=hospital_id, intent_id=intent.id, event_type="delivery_failed",
+            event_metadata={"reason": "notification_attempt_limit_exhausted"},
+        ))
+        db.commit()
+        return NotificationDispatchResult("failed", "notification_attempt_limit_exhausted", intent.id)
     if intent.channel not in {"sms", "email", "push"}:
         return NotificationDispatchResult("blocked", "external_channel_required", intent.id)
 
@@ -146,6 +155,29 @@ def dispatch_notification_intent(
         ))
         db.commit()
         return NotificationDispatchResult("cancelled", "recipient_inactive", intent.id)
+
+    membership = db.scalar(select(HospitalMembership).where(
+        HospitalMembership.hospital_id == hospital_id,
+        HospitalMembership.user_id == intent.recipient_user_id,
+        HospitalMembership.status == "active",
+    ))
+    portal_link = None
+    if intent.patient_id is not None:
+        portal_link = db.scalar(select(PatientPortalLink).where(
+            PatientPortalLink.hospital_id == hospital_id,
+            PatientPortalLink.patient_id == intent.patient_id,
+            PatientPortalLink.portal_user_id == intent.recipient_user_id,
+            PatientPortalLink.status == "active",
+            (PatientPortalLink.expires_at.is_(None) | (PatientPortalLink.expires_at > current)),
+        ))
+    if membership is None and portal_link is None:
+        intent.status = "cancelled"
+        db.add(NotificationEvent(
+            hospital_id=hospital_id, intent_id=intent.id, event_type="cancelled",
+            event_metadata={"reason": "recipient_hospital_access_revoked"},
+        ))
+        db.commit()
+        return NotificationDispatchResult("cancelled", "recipient_hospital_access_revoked", intent.id)
 
     preference = db.scalar(select(NotificationPreference).where(
         NotificationPreference.hospital_id == hospital_id,
