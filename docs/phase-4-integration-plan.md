@@ -10,7 +10,7 @@ operation. Phase 4 does not authorize clinical AI autonomy or production clinica
 
 | Milestone | Scope | Status |
 |---|---|---|
-| 4.1 | Provider-neutral adapter contracts and integration boundaries | Implemented on branch; merge pending |
+| 4.1 | Provider-neutral adapter contracts and integration boundaries | **Implemented and merged — PR #89** |
 | 4.2 | Integration registry, hospital enablement, secret references and capability policy | Planned |
 | 4.3 | Notification delivery adapters and verified callbacks | Planned |
 | 4.4 | Encrypted document storage, malware scanning and vault verification | Planned |
