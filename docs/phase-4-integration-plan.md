@@ -90,7 +90,7 @@ supplement. They remain deferred to Phase 5.
   The vault is disabled by default and fails closed unless explicitly enabled and supplied
   a dedicated 32-byte AES keyring.
 - The worker now requires a published, hospital-scoped, channel-matched operational template
-  before any external delivery attempt. Sensitive and draft/retired templates are blocked.
+  before any external delivery attempt. Sensitive and draft/retired templates are blocked, and dynamic placeholders are rejected by default so external templates cannot interpolate patient-specific fields.
 - Deployment requirements: use a durable persistent volume with restrictive filesystem
   permissions; mount it only to trusted application workers; inject the keyring from a
   separate deployment secret manager; back up keys separately from ciphertext. Production
