@@ -305,7 +305,9 @@ def dispatch_notification_intent(
         intent_id=intent.id,
         attempt_number=attempt_number,
         provider_name=integration.integration_key,
+        integration_id=integration.id,
         provider_reference=provider_reference,
+        provider_status="accepted",
         outcome="accepted",
     ))
     db.add(NotificationEvent(
