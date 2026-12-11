@@ -56,3 +56,12 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify worker crash/restart, concurrent claims, idempotent provider retry and dead-letter recovery.
 - [ ] Verify patient consent, recipient channel preference and quiet-hours policy are rechecked at dispatch time.
 - [ ] Verify sensitive notification templates cannot disclose patient details to external channels without independent approval and explicit consent scope.
+
+- [ ] Verify worker refuses cross-hospital intent IDs under forced RLS and holds a row lock against concurrent dispatch.
+- [ ] Verify inactive recipients, opt-outs, quiet hours, invalid timezone and revoked/expired/mismatched consent prevent dispatch.
+- [ ] Verify ambiguous zero-or-multiple enabled channel integrations fail closed.
+- [ ] Verify vault or secret-resolver outage leaves the intent recoverable without falsely recording delivery.
+- [ ] Verify worker records a verified acknowledgement and delivery attempt atomically with the delivered state.
+- [ ] Verify retryable failures use bounded backoff, max-attempt exhaustion becomes terminal, and unexpected exceptions expose no provider text.
+- [ ] Verify worker crash after provider acceptance is safe under the same provider idempotency key and stable vault reference.
+- [ ] Verify scheduler concurrency, stale processing recovery, bounded provider timeouts and operational alerting before production activation.
