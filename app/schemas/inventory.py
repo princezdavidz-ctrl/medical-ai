@@ -12,7 +12,7 @@ class ItemCreate(BaseModel):
     item_type: str = Field(pattern="^(consumable|equipment|asset)$")
     tracking_mode: str = Field(default="quantity", pattern="^(quantity|lot|serial)$")
     unit_of_measure: str = Field(min_length=1, max_length=40)
-    reorder_level: Decimal = Field(default=Decimal("0"), ge=0, max_digits=14, decimal_places=3)
+    reorder_level: Decimal = Field(default=Decimal(0), ge=0, max_digits=14, decimal_places=3)
 
 class ItemRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
