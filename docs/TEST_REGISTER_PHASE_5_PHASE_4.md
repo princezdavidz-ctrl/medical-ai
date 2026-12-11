@@ -65,3 +65,16 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify retryable failures use bounded backoff, max-attempt exhaustion becomes terminal, and unexpected exceptions expose no provider text.
 - [ ] Verify worker crash after provider acceptance is safe under the same provider idempotency key and stable vault reference.
 - [ ] Verify scheduler concurrency, stale processing recovery, bounded provider timeouts and operational alerting before production activation.
+
+## Phase 4.3 — Encrypted notification vault
+- [ ] Verify notification vault remains disabled without explicit enablement and a dedicated keyring.
+- [ ] Verify AES-256-GCM encryption, authenticated decryption, tamper detection and wrong-key rejection.
+- [ ] Verify hospital ID and object purpose are bound as AEAD associated data; cross-hospital and cross-purpose reads fail.
+- [ ] Verify filesystem root/tenant symlinks are rejected, directories use restrictive permissions, files use 0600, and non-regular/oversized files are rejected.
+- [ ] Verify deterministic notification references are idempotent for identical payloads and reject changed content for the same intent.
+- [ ] Verify notification payload SHA-256 is checked on read and corrupted or truncated envelopes fail closed.
+- [ ] Verify integration secrets are stored as ciphertext only and can be resolved only with matching hospital and integration IDs.
+- [ ] Verify key rotation supports decrypting objects under retained old key versions and encrypts new objects with the active version.
+- [ ] Verify persistent-volume backup/restore, disk-full, permission, process-crash and offline recovery behavior.
+- [ ] Verify production configuration rejects relative vault paths and never stores key material on the ciphertext volume.
+- [ ] Verify external delivery rejects draft, retired, sensitive, wrong-channel, cross-hospital or dynamic-placeholder templates.
