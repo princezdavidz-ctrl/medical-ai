@@ -110,7 +110,7 @@ class NotificationDeliveryAttempt(Base):
     __table_args__ = (
         ForeignKeyConstraint(["hospital_id", "intent_id"], ["notification_intents.hospital_id", "notification_intents.id"], name="fk_notification_attempt_intent"),
         ForeignKeyConstraint(["hospital_id", "integration_id"], ["hospital_integrations.hospital_id", "hospital_integrations.id"], name="fk_notification_attempt_integration"),
-        CheckConstraint("outcome IN ('accepted', 'retryable_failure', 'terminal_failure')", name="ck_notification_attempt_outcome"),
+        CheckConstraint("outcome IN ('submitting', 'outcome_unknown', 'accepted', 'retryable_failure', 'terminal_failure')", name="ck_notification_attempt_outcome"),
         CheckConstraint("provider_status IS NULL OR provider_status IN ('accepted', 'sent', 'delivered', 'failed', 'bounced')", name="ck_notification_attempt_provider_status"),
         CheckConstraint("attempt_number BETWEEN 1 AND 8", name="ck_notification_attempt_number"),
         UniqueConstraint("hospital_id", "intent_id", "attempt_number", name="uq_notification_attempt_number"),

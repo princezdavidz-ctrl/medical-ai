@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.notifications import (
@@ -97,8 +97,8 @@ def run_notification_scheduler_tick(
         except Exception:
             receipt_errors += 1
 
-    # Accepted provider attempts with no terminal callback are NOT requeued. The
-    # operator/provider reconciliation path must establish the true remote outcome.
+    # Accepted attempts and ambiguous pre-send reservations are NOT requeued.
+    # Operator/provider reconciliation must establish the true remote outcome.
     stale_cutoff = current - stale_after
     stale_ids = tuple(db.scalars(
         select(NotificationDeliveryAttempt.id)
@@ -109,11 +109,16 @@ def run_notification_scheduler_tick(
         )
         .where(
             NotificationDeliveryAttempt.hospital_id == hospital_id,
-            NotificationDeliveryAttempt.outcome == "accepted",
-            NotificationDeliveryAttempt.provider_reference.is_not(None),
+            or_(
+                (
+                    (NotificationDeliveryAttempt.outcome == "accepted")
+                    & NotificationDeliveryAttempt.provider_reference.is_not(None)
+                    & NotificationDeliveryAttempt.provider_status.in_(("accepted", "sent"))
+                ),
+                NotificationDeliveryAttempt.outcome.in_(("submitting", "outcome_unknown")),
+            ),
             NotificationDeliveryAttempt.attempted_at <= stale_cutoff,
             NotificationIntent.status == "processing",
-            NotificationDeliveryAttempt.provider_status.in_(("accepted", "sent")),
         )
         .order_by(NotificationDeliveryAttempt.attempted_at)
         .limit(batch_size)
