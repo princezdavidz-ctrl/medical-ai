@@ -42,3 +42,17 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify duplicate concurrent registrations return a conflict and do not create duplicate records.
 - [ ] Verify registry migration upgrade/downgrade, RLS policy and least-privileged DB role behavior.
 - [ ] Verify secret reference ownership and existence when the future vault adapter is connected; registry acceptance alone is not proof of secret existence.
+
+## Phase 4.3 — Notification delivery boundary
+- [ ] Verify SMS, email and push channel-to-capability mapping; reject in-app and unknown external channels.
+- [ ] Verify disabled connectors, wrong capability and missing secret references fail closed.
+- [ ] Verify adapter requests contain only tenant/recipient references, idempotency key, event type, encrypted payload reference and digest; never rendered content or contact details.
+- [ ] Verify encrypted payload vault enforces hospital isolation, encryption, retention and digest integrity.
+- [ ] Verify recipient resolution is server-side and cannot be redirected by caller-supplied contact details.
+- [ ] Verify adapter resolver validates secret ownership and does not expose credentials.
+- [ ] Verify retry schedule is bounded, timezone-aware and capped; terminal failures do not retry.
+- [ ] Verify callbacks reject invalid signatures, wrong integration/hospital, unknown delivery, stale timestamps and replayed event identifiers.
+- [ ] Verify a notification is marked delivered only after a verified acknowledgement is durably committed.
+- [ ] Verify worker crash/restart, concurrent claims, idempotent provider retry and dead-letter recovery.
+- [ ] Verify patient consent, recipient channel preference and quiet-hours policy are rechecked at dispatch time.
+- [ ] Verify sensitive notification templates cannot disclose patient details to external channels without independent approval and explicit consent scope.

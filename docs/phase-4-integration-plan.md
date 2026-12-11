@@ -12,7 +12,7 @@ operation. Phase 4 does not authorize clinical AI autonomy or production clinica
 |---|---|---|
 | 4.1 | Provider-neutral adapter contracts and integration boundaries | **Implemented and merged — PR #89** |
 | 4.2 | Integration registry, hospital enablement, secret references and capability policy | **Implemented and merged — PR #90** |
-| 4.3 | Notification delivery adapters and verified callbacks | Planned |
+| 4.3 | Notification delivery adapters and verified callbacks | **Delivery boundary and retry policy implemented; provider worker, vault and callback wiring pending** |
 | 4.4 | Encrypted document storage, malware scanning and vault verification | Planned |
 | 4.5 | Laboratory and radiology partner interfaces (HL7/FHIR/DICOMweb) | Planned |
 | 4.6 | Pharmacy, billing, SHA/private insurer and payment interfaces | Planned |
@@ -44,3 +44,18 @@ operation. Phase 4 does not authorize clinical AI autonomy or production clinica
 All security, interoperability, resilience, clinical safety, performance and user
 acceptance checks are tracked in `docs/TEST_REGISTER_PHASE_5.md` and the Phase 4
 supplement. They remain deferred to Phase 5.
+
+## Phase 4.3 — Notification delivery boundary
+
+- Added `app/integrations/notification_delivery.py` with channel-to-capability
+  enforcement for SMS, email and push; disabled or mismatched connectors fail closed.
+- Delivery plans carry only a hospital ID, recipient user ID, idempotency key,
+  encrypted payload reference and SHA-256 digest. Provider adapters must resolve the
+  recipient through their approved server-side directory; contact details and rendered
+  notification text are not passed to the adapter contract.
+- Added vault, adapter-resolver and callback-verifier protocols, plus bounded exponential
+  retry scheduling and verified-acknowledgement reference handling.
+- This is a safe integration boundary, not a live sender. No provider transport, secret
+  resolver, encrypted payload vault, callback endpoint or background dispatch worker is
+  enabled by this milestone. External delivery remains unavailable until those components
+  are implemented and configured. In-app notifications continue to use the local system.
