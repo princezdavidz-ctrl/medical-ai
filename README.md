@@ -29,6 +29,6 @@ The AI is clinical decision support, not an autonomous clinician. It must commun
 - Phase 3.40 AI Workflow Automation is merged to `main`.
 - Phase 4.1 provider-neutral integration adapter contracts are merged (PR #89).
 - Phase 4.2 hospital integration registry and per-hospital enablement governance are merged (PR #90).
-- Phase 4.3 reference-only delivery boundary, consent-aware dispatch worker, encrypted local vault and provider-neutral HMAC callback authentication and durable idempotent receipt persistence are implemented. Live provider SDKs and receipt-to-delivery state transitions, scheduler wiring and operational monitoring remain pending. A generic signed callback ingress is available for the normalized event envelope; provider-specific webhook normalization and deployment rate limiting remain required. The AES-GCM local vault is disabled until separately configured.
+- Phase 4.3 reference-only delivery boundary, consent-aware dispatch worker, encrypted local vault, provider-neutral HMAC callback ingress, durable idempotent receipts and a receipt-to-delivery state-transition service are implemented. Provider-specific SDKs, scheduler wiring and operational monitoring remain pending. Callback processing is callable but not scheduled or exposed as an API. The AES-GCM local vault remains disabled until separately configured.
 - Phase 5 verification has not yet been run; see `docs/TEST_REGISTER_PHASE_5.md` and `docs/TEST_REGISTER_PHASE_5_PHASE_4.md`.
 - No production deployment or clinical-use approval is implied.
