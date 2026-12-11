@@ -140,3 +140,24 @@ supplement. They remain deferred to Phase 5.
   webhook endpoint or scheduler is activated; callers must establish hospital RLS context
   and authenticate the raw request before invoking receipt persistence.
 - Raw callback bodies, arbitrary provider payloads and PHI are not accepted or persisted.
+
+
+### Phase 4.3 — Signed callback ingress endpoint
+
+- Added `POST /api/v1/notification-callbacks/{hospital_id}/{integration_id}`. This is a
+  public server-to-server endpoint authenticated by the integration's hospital-scoped
+  secret resolved from the encrypted local vault; it does not use staff bearer tokens.
+- The endpoint establishes the hospital RLS context, locks and checks the active hospital
+  integration, enforces JSON content type and a streamed 256 KiB request limit, verifies
+  the exact raw bytes and signed timestamp/event ID, then accepts only the normalized
+  `event_type` and opaque `provider_reference` envelope.
+- It persists through the idempotent receipt service. Duplicate event IDs return the
+  original receipt; changed signed payloads using an existing event ID are rejected.
+  It never stores raw request bodies or updates notification intents.
+- The endpoint fails closed if the vault is disabled, the secret cannot be resolved,
+  the integration is disabled, or authentication fails. It is not a provider-specific
+  adapter: each provider must normalize its webhook into the documented envelope and
+  canonical HMAC v1 signing contract before delivery.
+- Production deployment must apply edge/WAF rate limits, request timeouts and abuse
+  monitoring to this public endpoint. The callback receipt remains in `received` until
+  a separately reviewed provider-reference mapping and state-transition worker is added.
