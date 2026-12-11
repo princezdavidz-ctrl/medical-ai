@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -29,7 +29,7 @@ class MedicalKnowledgeDocumentSummary(BaseModel):
     clinical_domain: str | None
     summary: str | None
     evidence_grade: str | None
-    publication_date: datetime | None = None
+    publication_date: date | None = None
     reviewed_at: datetime
     next_review_at: datetime
     effective_from: datetime | None
