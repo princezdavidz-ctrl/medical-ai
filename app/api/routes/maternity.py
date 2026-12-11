@@ -103,8 +103,11 @@ def _require_role(
     role_name = _role_name(db, membership)
     if membership is None or (role_name not in allowed and role_name not in _ADMIN_ROLES):
         raise HTTPException(status_code=403, detail={"code": "maternity_role_not_authorized"})
-    if role_name not in _ADMIN_ROLES and department_id is not None:
-        if membership.department_id != department_id:
+    if (
+        role_name not in _ADMIN_ROLES
+        and department_id is not None
+        and membership.department_id != department_id
+    ):
             raise HTTPException(status_code=403, detail={"code": "maternity_department_scope_required"})
     return membership, role_name
 
