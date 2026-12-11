@@ -134,6 +134,10 @@ def process_provider_receipt(
         )
 
     attempt.provider_status = target
+    if target == "delivered":
+        intent.status = "delivered"
+    elif target in {"failed", "bounced"} and attempt.attempt_number == intent.attempt_count:
+        intent.status = "failed"
     receipt.processing_state = "applied"
     receipt.processing_note = None
     db.add(NotificationEvent(
