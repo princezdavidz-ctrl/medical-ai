@@ -769,3 +769,17 @@ No item is considered passed until evidence, environment, build SHA, reviewer an
 - [ ] Usage/runtime: quota limits, model timeout, knowledge unavailable, unsafe output and offline runtime failures return safe errors without transcript leakage.
 - [ ] Client compatibility: Phase 5 device/browser checks cover microphone permission denial, no on-device speech-recognition support, unavailable local TTS voice, interrupted capture, language switching and accessible text fallback; confirm no remote speech service receives microphone audio. The backend cannot attest client engine locality.
 - [ ] Clinical release boundary: capability remains unavailable for patient-specific or clinical decision workflows until separately evaluated and approved; clinical use remains disabled.
+
+
+## Phase 3.39 — AI Medical Knowledge Base
+
+- [ ] Require valid access token, active hospital membership and matching `X-Hospital-ID` for every endpoint.
+- [ ] Verify only approved documents with reviewer identity, review timestamp and future review deadline are returned.
+- [ ] Exclude future-effective, expired, superseded, archived, rejected, draft and overdue-review documents.
+- [ ] Verify inactive sources and other hospitals' hospital-scoped sources are never visible; global sources remain read-only.
+- [ ] Verify list filters, pagination bounds, search length bounds and concept type filtering.
+- [ ] Verify document detail returns only ordered chunks belonging to the authorized current document.
+- [ ] Verify search covers title, summary, approved chunks and coded concepts without duplicate document results.
+- [ ] Verify search and document-read audit events contain no raw search terms or clinical patient data.
+- [ ] Verify no import, edit, approval, publication, retirement or deletion operation is exposed by this module.
+- [ ] Verify concurrent source/document status changes cannot expose a document after it becomes ineligible.
