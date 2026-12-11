@@ -159,10 +159,14 @@ supplement. They remain deferred to Phase 5.
   delivered is terminal; stale, contradictory and regressive callbacks cannot overwrite a
   terminal or later state. Repeated same-state events are idempotently applied without
   duplicate state-change events.
-- Processing state, attempt state and audit event are committed in one caller-owned
-  transaction. The processor does not accept raw callback bytes, does not change the
-  notification intent's dispatch outcome, and is not yet scheduled or exposed as an API.
-  Provider status on the delivery attempt is the authoritative external lifecycle field.
+- Processing state, attempt state, intent terminal outcome and audit event are committed
+  in one caller-owned transaction. Dispatch acceptance now leaves the intent in
+  `processing`; only a verified delivered callback marks it delivered. A failed/bounced
+  callback marks the intent failed only when it belongs to the latest attempt. A late
+  delivery confirmation from any valid attempt may still complete the intent. Provider
+  status on the delivery attempt remains the authoritative external lifecycle field.
+- The processor does not accept raw callback bytes and is not yet scheduled or exposed as
+  an API.
 - Migration `0061_notification_delivery_state_transitions` adds integration association,
   provider lifecycle status, unique provider-reference mapping, safe receipt disposition
   notes and the provider update event type. Phase 5 must verify upgrade/backfill/rollback,
