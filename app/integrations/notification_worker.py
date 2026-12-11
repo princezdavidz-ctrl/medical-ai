@@ -270,6 +270,10 @@ def dispatch_notification_intent(
     )
     if adapter.capability != plan.capability:
         return NotificationDispatchResult("blocked", "resolved_adapter_capability_mismatch", intent.id)
+    # Never activate a provider that cannot deduplicate a request after a process crash.
+    # A durable pre-send reservation/reconciliation workflow is required for such APIs.
+    if getattr(adapter, "supports_idempotency", False) is not True:
+        return NotificationDispatchResult("blocked", "provider_idempotency_not_supported", intent.id)
 
     attempt_number = intent.attempt_count + 1
     try:
