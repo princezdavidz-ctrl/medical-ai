@@ -22,7 +22,7 @@ from app.integrations.notification_receipts import (
     ProviderReceiptRejected,
     record_authenticated_provider_receipt,
 )
-from app.integrations.secure_vault import LocalEncryptedNotificationVault, VaultUnavailable
+from app.integrations.secure_vault import LocalEncryptedNotificationVault
 from app.models import Hospital
 from app.models.integrations import HospitalIntegration
 
@@ -69,7 +69,7 @@ async def receive_provider_callback(
     integration = db.scalar(select(HospitalIntegration).where(
         HospitalIntegration.hospital_id == hospital_id,
         HospitalIntegration.id == integration_id,
-    ))
+    ).with_for_update())
     if hospital is None or hospital.status != "active" or integration is None or integration.status != "enabled":
         db.rollback()
         raise HTTPException(status_code=401, detail={"code": "callback_authentication_failed"})
