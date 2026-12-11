@@ -103,3 +103,14 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify receipt reads and writes are isolated by hospital RLS, including cross-tenant integration IDs.
 - [ ] Verify receipt persistence failure rolls back safely and does not mutate notification intents.
 - [ ] Verify no receipt is marked applied or a notification delivered before the separate state-transition milestone.
+
+
+## Phase 4.3 — Signed callback ingress
+- [ ] Verify unauthenticated public callback route accepts only valid HMAC-signed requests for active hospitals and enabled notification integrations.
+- [ ] Verify the integration row lock prevents credential/status changes during secret resolution and receipt creation.
+- [ ] Verify vault-disabled, missing secret, invalid vault reference and decryption errors fail closed without exposing details.
+- [ ] Verify content type, declared length and streamed body limits are enforced before JSON parsing.
+- [ ] Verify raw bytes are authenticated before JSON parsing and unknown envelope keys (including PHI) are rejected.
+- [ ] Verify callback event metadata is persisted only after signature verification and transaction commits atomically.
+- [ ] Verify duplicate requests return the existing receipt; same event ID with changed signed payload is rejected.
+- [ ] Verify the endpoint never changes notification intent/delivery state and requires upstream production rate limiting and timeouts.
