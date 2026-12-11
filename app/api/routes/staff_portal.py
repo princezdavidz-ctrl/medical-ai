@@ -363,8 +363,11 @@ def assign_patient_care_team(payload: CareTeamAssignmentCreate, context: tuple =
             raise HTTPException(status_code=404, detail={"code": "active_department_not_found"})
         if employee.department_id is not None and employee.department_id != department.id:
             raise HTTPException(status_code=422, detail={"code": "staff_department_mismatch"})
-    if role not in _CLINICAL_ADMIN_ROLES and assigner_employee is not None:
-        if assigner_employee.department_id is None or assigner_employee.department_id != target_department_id:
+    if (
+        role not in _CLINICAL_ADMIN_ROLES
+        and assigner_employee is not None
+        and (assigner_employee.department_id is None or assigner_employee.department_id != target_department_id)
+    ):
             raise HTTPException(status_code=403, detail={"code": "care_team_assignment_department_scope_required"})
     role_compatibility = {
         "attending_physician": {"physician", "clinical_officer"},
