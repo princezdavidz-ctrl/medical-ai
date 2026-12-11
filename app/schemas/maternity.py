@@ -70,9 +70,12 @@ class MaternityAntenatalVisitCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_visit(self):
-        if self.systolic_bp is not None and self.diastolic_bp is not None:
-            if self.systolic_bp <= self.diastolic_bp:
-                raise ValueError("systolic_bp_must_exceed_diastolic_bp")
+        if (
+            self.systolic_bp is not None
+            and self.diastolic_bp is not None
+            and self.systolic_bp <= self.diastolic_bp
+        ):
+            raise ValueError("systolic_bp_must_exceed_diastolic_bp")
         if self.visited_at.tzinfo is None or self.visited_at.utcoffset() is None:
             raise ValueError("antenatal_visit_timestamp_must_include_timezone")
         if self.visited_at > datetime.now(timezone.utc) + timedelta(minutes=5):
@@ -150,9 +153,12 @@ class LaborObservationCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_labor_observation(self):
-        if self.systolic_bp is not None and self.diastolic_bp is not None:
-            if self.systolic_bp <= self.diastolic_bp:
-                raise ValueError("systolic_bp_must_exceed_diastolic_bp")
+        if (
+            self.systolic_bp is not None
+            and self.diastolic_bp is not None
+            and self.systolic_bp <= self.diastolic_bp
+        ):
+            raise ValueError("systolic_bp_must_exceed_diastolic_bp")
         values = (
             self.cervical_dilation_cm, self.fetal_heart_rate,
             self.contractions_per_10_min, self.contraction_duration_seconds,
@@ -294,9 +300,12 @@ class PostpartumObservationCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_postpartum(self):
-        if self.systolic_bp is not None and self.diastolic_bp is not None:
-            if self.systolic_bp <= self.diastolic_bp:
-                raise ValueError("systolic_bp_must_exceed_diastolic_bp")
+        if (
+            self.systolic_bp is not None
+            and self.diastolic_bp is not None
+            and self.systolic_bp <= self.diastolic_bp
+        ):
+            raise ValueError("systolic_bp_must_exceed_diastolic_bp")
         has_observation = any(value is not None for value in (
             self.maternal_heart_rate, self.systolic_bp, self.diastolic_bp,
             self.temperature_c, self.spo2_percent, self.estimated_blood_loss_ml,
