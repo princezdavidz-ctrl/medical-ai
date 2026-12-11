@@ -368,7 +368,7 @@ def assign_patient_care_team(payload: CareTeamAssignmentCreate, context: tuple =
         and assigner_employee is not None
         and (assigner_employee.department_id is None or assigner_employee.department_id != target_department_id)
     ):
-            raise HTTPException(status_code=403, detail={"code": "care_team_assignment_department_scope_required"})
+        raise HTTPException(status_code=403, detail={"code": "care_team_assignment_department_scope_required"})
     role_compatibility = {
         "attending_physician": {"physician", "clinical_officer"},
         "consultant": {"physician", "clinical_officer"},
