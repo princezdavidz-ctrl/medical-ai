@@ -156,3 +156,16 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify duplicate dispatch behavior, provider idempotency limitations, callback normalization and end-to-end status reconciliation with sandbox credentials.
 - [ ] Verify dispatch worker blocks adapters without crash-safe request idempotency support before any network call.
 - [ ] Verify process crash after provider acceptance but before DB commit cannot cause an automatic duplicate send after durable reservation/reconciliation is implemented.
+
+
+## Phase 4.3 — Durable pre-send reservation and uncertain outcomes
+- [ ] Verify every provider call has a committed attempt reservation before network activity.
+- [ ] Verify reservation and intent processing state commit atomically.
+- [ ] Simulate a crash after reservation but before network call; scheduler must surface it and never resend.
+- [ ] Simulate provider acceptance followed by crash before acknowledgement persistence; scheduler must require reconciliation.
+- [ ] Verify acknowledgement updates the existing reservation rather than creating another attempt.
+- [ ] Verify provider exceptions become outcome_unknown and do not schedule automatic retries.
+- [ ] Verify only a reviewed reconciliation workflow can authorize a later retry.
+- [ ] Verify cross-hospital reservation reads and updates are blocked by RLS.
+- [ ] Verify stale submitting/unknown reservations are bounded and exclude terminal/cancelled intents.
+- [ ] Verify legacy accepted attempts remain visible for reconciliation and are never resent automatically.
