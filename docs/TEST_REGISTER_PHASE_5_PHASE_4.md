@@ -115,6 +115,8 @@ These checks are planned for Phase 5. They are not represented as executed or pa
 - [ ] Verify duplicate same-state events are idempotent and do not create duplicate state-change audit events.
 - [ ] Verify receipt state, attempt state and audit event commit or roll back atomically.
 - [ ] Verify concurrent receipt processors serialize safely and forced RLS prevents cross-hospital mapping.
+- [ ] Verify provider acceptance leaves the intent processing and only verified delivered callbacks mark it delivered.
+- [ ] Verify failed/bounced callbacks mark only the latest attempt's intent failed; stale-attempt failures cannot overwrite a newer retry.
 - [ ] Verify provider status on the attempt remains distinct from the dispatch intent status.
 
 ## Phase 4.3 — Signed callback ingress
