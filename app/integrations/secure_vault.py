@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from app.core.config import Settings, get_settings
@@ -60,7 +61,7 @@ class LocalEncryptedNotificationVault:
         self._ensure_root()
 
     @classmethod
-    def from_settings(cls, settings: Settings | None = None) -> "LocalEncryptedNotificationVault":
+    def from_settings(cls, settings: Settings | None = None) -> LocalEncryptedNotificationVault:
         configured = settings or get_settings()
         if not configured.notification_vault_enabled or configured.notification_vault_encryption_keys is None:
             raise VaultUnavailable("notification_vault_disabled")
@@ -82,7 +83,7 @@ class LocalEncryptedNotificationVault:
             ensure_ascii=False,
             separators=(",", ":"),
             sort_keys=True,
-        ).encode("utf-8")
+        ).encode()
         object_id = uuid5(NAMESPACE_URL, f"medical-ai-notification:{hospital_id}:{intent_id}")
         digest = hashlib.sha256(payload).hexdigest()
         reference = self._store(
@@ -251,7 +252,7 @@ class LocalEncryptedNotificationVault:
             return AESGCM(key).decrypt(
                 nonce, ciphertext, self._aad(hospital_id, object_id, purpose)
             )
-        except Exception:
+        except InvalidTag:
             raise VaultIntegrityError("notification_vault_authentication_failed") from None
 
     @staticmethod
