@@ -100,10 +100,10 @@ class Settings(BaseSettings):
         except (TypeError, ValueError):
             raise ValueError("AI_MODEL_PRICING_JSON must be valid JSON") from None
         if not isinstance(pricing, dict):
-            raise ValueError("AI model pricing must be an object")
+            raise TypeError("AI model pricing must be an object")
         for pricing_key, price in pricing.items():
             if not isinstance(pricing_key, str) or not isinstance(price, dict):
-                raise ValueError("AI model pricing entries must be keyed objects")
+                raise TypeError("AI model pricing entries must be keyed objects")
             for field in ("input_micros_per_million_tokens", "output_micros_per_million_tokens"):
                 amount = price.get(field)
                 if not isinstance(amount, int) or isinstance(amount, bool) or amount < 0:

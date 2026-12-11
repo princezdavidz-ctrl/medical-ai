@@ -27,7 +27,7 @@ class SessionCipher:
         self.active_key_version = active_key_version
 
     @classmethod
-    def from_secret(cls, *, keyring_secret: str, active_key_version: str) -> "SessionCipher":
+    def from_secret(cls, *, keyring_secret: str, active_key_version: str) -> SessionCipher:
         try:
             encoded = json.loads(keyring_secret)
             keys = {
@@ -50,7 +50,7 @@ class SessionCipher:
     ) -> bytes:
         return (
             f"{hospital_id}:{owner_user_id}:{session_id}:{sequence_number}:{role}:{key_version}"
-        ).encode("utf-8")
+        ).encode()
 
     def encrypt(self, plaintext: str, *, associated_data: bytes) -> tuple[bytes, bytes, str]:
         if not isinstance(plaintext, str):

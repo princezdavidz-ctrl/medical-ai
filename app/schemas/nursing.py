@@ -72,9 +72,12 @@ class NursingObservationCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_observation(self):
-        if self.systolic_bp is not None and self.diastolic_bp is not None:
-            if self.systolic_bp <= self.diastolic_bp:
-                raise ValueError("systolic_bp_must_exceed_diastolic_bp")
+        if (
+            self.systolic_bp is not None
+            and self.diastolic_bp is not None
+            and self.systolic_bp <= self.diastolic_bp
+        ):
+            raise ValueError("systolic_bp_must_exceed_diastolic_bp")
         measurements = (
             self.heart_rate, self.respiratory_rate, self.temperature_c,
             self.systolic_bp, self.diastolic_bp, self.spo2_percent,

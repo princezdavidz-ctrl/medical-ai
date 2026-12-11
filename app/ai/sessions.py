@@ -194,8 +194,6 @@ def read_owned_ai_session(
                 key_version=message.key_version,
                 associated_data=aad,
             )
-        except SessionEncryptionError:
-            raise
         content_truncated = len(content) > max_chars
         if content_truncated:
             content = content[-max_chars:]

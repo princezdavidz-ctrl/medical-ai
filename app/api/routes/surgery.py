@@ -97,9 +97,12 @@ def _require_role(
         role_name not in allowed and not (allow_manager and role_name in _THEATRE_MANAGER_ROLES)
     ):
         raise HTTPException(status_code=403, detail={"code": "surgery_role_not_authorized"})
-    if role_name not in _ADMIN_ROLES and department_id is not None:
-        if membership.department_id != department_id:
-            raise HTTPException(status_code=403, detail={"code": "surgery_department_scope_required"})
+    if (
+        role_name not in _ADMIN_ROLES
+        and department_id is not None
+        and membership.department_id != department_id
+    ):
+        raise HTTPException(status_code=403, detail={"code": "surgery_department_scope_required"})
     return membership, role_name
 
 
@@ -274,11 +277,10 @@ def list_theatres(
     if role_name in _ADMIN_ROLES:
         if department_id is not None:
             query = query.where(TheatreRoom.department_id == department_id)
-    elif role_name in _THEATRE_MANAGER_ROLES:
-        if department_id is not None and department_id != membership.department_id:
-            raise HTTPException(status_code=403, detail={"code": "surgery_department_scope_required"})
-        query = query.where(TheatreRoom.department_id == membership.department_id)
-    elif role_name not in _SURGEON_ROLES | _ANESTHESIA_ROLES | {"theatre_nurse", "scrub_nurse", "circulating_nurse"}:
+    elif (
+        role_name in _THEATRE_MANAGER_ROLES
+        or role_name not in _SURGEON_ROLES | _ANESTHESIA_ROLES | {"theatre_nurse", "scrub_nurse", "circulating_nurse"}
+    ):
         if department_id is not None and department_id != membership.department_id:
             raise HTTPException(status_code=403, detail={"code": "surgery_department_scope_required"})
         query = query.where(TheatreRoom.department_id == membership.department_id)
@@ -406,11 +408,12 @@ def schedule_surgical_case(
     if surgeon_assignment is None:
         raise HTTPException(status_code=403, detail={"code": "assigned_surgeon_required"})
     minimum_assignment_until = payload.scheduled_end_at + timedelta(hours=24)
-    if surgeon_assignment.assignment_reason.startswith("Surgical lead surgeon preassignment:"):
-        surgeon_assignment.valid_until = minimum_assignment_until
-    elif (
-        surgeon_assignment.valid_until is not None
-        and surgeon_assignment.valid_until < minimum_assignment_until
+    if (
+        surgeon_assignment.assignment_reason.startswith("Surgical lead surgeon preassignment:")
+        or (
+            surgeon_assignment.valid_until is not None
+            and surgeon_assignment.valid_until < minimum_assignment_until
+        )
     ):
         surgeon_assignment.valid_until = minimum_assignment_until
     surgeon_row = db.scalar(select(User).where(User.id == user.id).with_for_update())
@@ -568,9 +571,12 @@ def assign_surgical_team_member(
         db, user_id=user.id, hospital_id=hospital_id,
         allowed=_SURGEON_ROLES,
     )
-    if actor_role in _THEATRE_MANAGER_ROLES and actor_role not in _ADMIN_ROLES:
-        if theatre is None or membership_department(db, user.id, hospital_id) != theatre.department_id:
-            raise HTTPException(status_code=403, detail={"code": "theatre_manager_department_scope_required"})
+    if (
+        actor_role in _THEATRE_MANAGER_ROLES
+        and actor_role not in _ADMIN_ROLES
+        and (theatre is None or membership_department(db, user.id, hospital_id) != theatre.department_id)
+    ):
+        raise HTTPException(status_code=403, detail={"code": "theatre_manager_department_scope_required"})
     if actor_role not in _THEATRE_MANAGER_ROLES and (
         surgical_case.surgeon_user_id != user.id
         or not _has_assignment(db, user_id=user.id, hospital_id=hospital_id, case=surgical_case)
@@ -911,9 +917,11 @@ def cancel_surgical_case(
         TheatreRoom.id == surgical_case.theatre_room_id,
         TheatreRoom.hospital_id == hospital_id,
     ))
-    if role_name in _ADMIN_ROLES:
-        pass
-    elif role_name in _THEATRE_MANAGER_ROLES and theatre is not None and membership.department_id == theatre.department_id:
+    if role_name in _ADMIN_ROLES or (
+        role_name in _THEATRE_MANAGER_ROLES
+        and theatre is not None
+        and membership.department_id == theatre.department_id
+    ):
         pass
     elif role_name in _SURGEON_ROLES and surgical_case.surgeon_user_id == user.id:
         if not _has_assignment(db, user_id=user.id, hospital_id=hospital_id, case=surgical_case):

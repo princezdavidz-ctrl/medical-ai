@@ -866,7 +866,7 @@ def get_ai_operations(
             continue
         try:
             healthy = bool(provider.health_check())
-        except Exception:
+        except Exception:  # noqa: BLE001 - isolate provider health-check failures
             healthy = False
         providers.append({
             "provider_class": provider_class,

@@ -141,7 +141,7 @@ def create_receipt(payload: ReceiptCreate, context: tuple = Depends(get_current_
         raise HTTPException(status_code=422, detail={"code": "active_inventory_item_required"})
     for line in payload.lines:
         item = item_by_id[line.inventory_item_id]
-        if item.tracking_mode == "serial" and (line.serial_number is None or line.quantity_received != Decimal("1")):
+        if item.tracking_mode == "serial" and (line.serial_number is None or line.quantity_received != Decimal(1)):
             raise HTTPException(status_code=422, detail={"code": "serial_item_requires_one_unit_and_serial"})
         if item.tracking_mode != "serial" and line.serial_number is not None:
             raise HTTPException(status_code=422, detail={"code": "serial_number_not_allowed_for_tracking_mode"})
@@ -224,7 +224,7 @@ def post_receipt(receipt_id: UUID, context: tuple = Depends(get_current_context)
         if balance is None:
             balance = InventoryStockBalance(
                 hospital_id=hospital_id, warehouse_id=receipt.warehouse_id,
-                inventory_item_id=item.id, quantity_on_hand=Decimal("0"), quantity_reserved=Decimal("0"),
+                inventory_item_id=item.id, quantity_on_hand=Decimal(0), quantity_reserved=Decimal(0),
             )
             db.add(balance)
             db.flush()

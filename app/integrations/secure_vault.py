@@ -257,4 +257,4 @@ class LocalEncryptedNotificationVault:
 
     @staticmethod
     def _aad(hospital_id: UUID, object_id: UUID, purpose: str) -> bytes:
-        return f"medical-ai-vault:v1:{hospital_id}:{object_id}:{purpose}".encode("utf-8")
+        return f"medical-ai-vault:v1:{hospital_id}:{object_id}:{purpose}".encode()

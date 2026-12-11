@@ -128,7 +128,7 @@ def list_workflow_proposals(
     context=Depends(get_current_context),
     db: Session = Depends(get_db),
 ):
-    user, hospital_id = context
+    _, hospital_id = context
     created = db.scalars(select(AuditEvent).where(
         AuditEvent.hospital_id == hospital_id,
         AuditEvent.resource_type == _RESOURCE,

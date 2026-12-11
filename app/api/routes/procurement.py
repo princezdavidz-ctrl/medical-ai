@@ -228,7 +228,7 @@ def create_purchase_order(requisition_id: UUID, payload: PurchaseOrderCreate, co
         raise HTTPException(status_code=422, detail={"code": "unit_prices_must_match_all_requisition_lines"})
     if any(line.currency != payload.currency for line in lines):
         raise HTTPException(status_code=422, detail={"code": "purchase_order_currency_mismatch"})
-    total = Decimal("0")
+    total = Decimal(0)
     for line in lines:
         total += (line.quantity * payload.unit_prices[line.id]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     order = PurchaseOrder(

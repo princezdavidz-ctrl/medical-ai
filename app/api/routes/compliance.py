@@ -142,7 +142,7 @@ def publish_compliance_policy(policy_id: UUID, payload: CompliancePolicyPublish,
 
 @router.get("/policies", response_model=list[CompliancePolicyRead])
 def list_compliance_policies(context: tuple = Depends(get_current_context), db: Session = Depends(get_db)):
-    user, hospital_id = context
+    _, hospital_id = context
     return db.scalars(select(CompliancePolicy).where(
         CompliancePolicy.hospital_id == hospital_id,
         CompliancePolicy.status == "published",

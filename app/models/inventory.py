@@ -31,7 +31,7 @@ class InventoryItem(Base):
     item_type: Mapped[str] = mapped_column(String(24), nullable=False)
     tracking_mode: Mapped[str] = mapped_column(String(24), nullable=False, default="quantity")
     unit_of_measure: Mapped[str] = mapped_column(String(40), nullable=False)
-    reorder_level: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal("0"))
+    reorder_level: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal(0))
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
     created_by_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -118,8 +118,8 @@ class InventoryStockBalance(Base):
     hospital_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("hospitals.id"), nullable=False)
     warehouse_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     inventory_item_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
-    quantity_on_hand: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal("0"))
-    quantity_reserved: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal("0"))
+    quantity_on_hand: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal(0))
+    quantity_reserved: Mapped[Decimal] = mapped_column(Numeric(14, 3), nullable=False, default=Decimal(0))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
